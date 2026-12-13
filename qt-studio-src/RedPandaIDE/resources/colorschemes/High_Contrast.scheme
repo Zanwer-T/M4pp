@@ -1,0 +1,271 @@
+{
+    "Active Breakpoint": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "background": "#33f59e0b"
+    },
+    "Active Line": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "background": "#ff08203a"
+    },
+    "Assembler": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff00ffff"
+    },
+    "Breakpoint": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "background": "#33ef4444"
+    },
+    "Character": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff4ade80"
+    },
+    "Class": {
+        "bold": true,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff38bdf8"
+    },
+    "Comment": {
+        "bold": false,
+        "italic": true,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff93c5fd"
+    },
+    "Current Highlighted Word": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "background": "#2638bdf8"
+    },
+    "Editor Text": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ffffffff",
+        "background": "#ff000000"
+    },
+    "Error": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#fff44747",
+        "background": "#447f1d1d"
+    },
+    "Escape sequences": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff00ffff"
+    },
+    "Float": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#fffde047"
+    },
+    "Fold Line": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff5ce1ff"
+    },
+    "Format specifiers": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff00ffff"
+    },
+    "Function": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff7dd3fc"
+    },
+    "Global variable": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ffffffff"
+    },
+    "Gutter": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff5ce1ff",
+        "background": "#ff000000"
+    },
+    "Gutter Active Line": {
+        "bold": true,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ffffffff"
+    },
+    "Hexadecimal": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#fffde047"
+    },
+    "Identifier": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ffffffff"
+    },
+    "Illegal Char": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#fff44747"
+    },
+    "Indent Guide Line": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff5ce1ff"
+    },
+    "Local Variable": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ffffffff"
+    },
+    "Number": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#fffde047"
+    },
+    "Octal": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#fffde047"
+    },
+    "Preprocessor": {
+        "bold": true,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ffc084fc"
+    },
+    "Reserve Word for Types": {
+        "bold": true,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff38bdf8"
+    },
+    "Reserved Word": {
+        "bold": true,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff5ce1ff"
+    },
+    "Selected text": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "background": "#9900b4ff"
+    },
+    "Space": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#22ffffff"
+    },
+    "String": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff4ade80"
+    },
+    "Symbol": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ffffffff"
+    },
+    "Variable": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ffffffff"
+    },
+    "Warning": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#fff59e0b"
+    },
+    "brace/parenthesis/bracket level 1": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff7dd3fc"
+    },
+    "brace/parenthesis/bracket level 2": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff5ce1ff"
+    },
+    "brace/parenthesis/bracket level 3": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#ff4ade80"
+    },
+    "brace/parenthesis/bracket level 4": {
+        "bold": false,
+        "italic": false,
+        "strikeout": false,
+        "underlined": false,
+        "foreground": "#fffde047"
+    }
+}

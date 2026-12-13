@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Coffee -->
+<style-scheme id="m4-coffee" name="Coffee" version="1.0">
+  <style name="text" foreground="#f7ede4" background="#241b1a"/>
+  <style name="selection" foreground="#fff5ee" background="#735044"/>
+  <style name="selection-unfocused" foreground="#f7ede4" background="#633f35"/>
+  <style name="cursor" foreground="#f3b99d"/>
+  <style name="line-numbers" foreground="#c6aba1" background="#342725"/>
+  <style name="current-line" background="#302422"/>
+  <style name="bracket-match" foreground="#fff5ee" background="#735044" bold="true"/>
+  <style name="def:comment" foreground="#a68a80" italic="true"/>
+  <style name="def:keyword" foreground="#f3b99d" bold="true"/>
+  <style name="def:type" foreground="#e6ccb2"/>
+  <style name="def:decimal" foreground="#ffd6a5"/>
+  <style name="def:base-n-integer" foreground="#ffd6a5"/>
+  <style name="def:string" foreground="#ddb892"/>
+  <style name="def:preprocessor" foreground="#f5cba7" bold="true"/>
+</style-scheme>

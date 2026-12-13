@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Solarized -->
+<style-scheme id="m4-solarized" name="Solarized" version="1.0">
+  <style name="text" foreground="#93a1a1" background="#002b36"/>
+  <style name="selection" foreground="#fdf6e3" background="#185d7b"/>
+  <style name="selection-unfocused" foreground="#93a1a1" background="#0c4a5c"/>
+  <style name="cursor" foreground="#859900"/>
+  <style name="line-numbers" foreground="#586e75" background="#073642"/>
+  <style name="current-line" background="#073642"/>
+  <style name="bracket-match" foreground="#fdf6e3" background="#185d7b" bold="true"/>
+  <style name="def:comment" foreground="#586e75" italic="true"/>
+  <style name="def:keyword" foreground="#859900" bold="true"/>
+  <style name="def:type" foreground="#b58900"/>
+  <style name="def:decimal" foreground="#d33682"/>
+  <style name="def:base-n-integer" foreground="#d33682"/>
+  <style name="def:string" foreground="#2aa198"/>
+  <style name="def:preprocessor" foreground="#cb4b16" bold="true"/>
+</style-scheme>

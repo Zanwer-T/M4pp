@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="darkreader-lock" />
+  <title>M4++ — Modern Deep-Sapphire C &amp; C++ Studio for Windows, Linux &amp; macOS</title>
+  <meta name="description" content="Fast native C &amp; C++ IDE with 25 built-in themes, instant (~150 ms) theme switching, rounded modern controls, hideable Explorer &amp; Messages panels, live GDB register diffing, and standalone deep-sapphire installers for Windows, Linux, and macOS." />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <style>
+    :root {
+      --bg-deep: #030916;
+      --bg-mid: #06142c;
+      --glass-bg: rgba(8, 24, 54, 0.74);
+      --glass-strong: rgba(10, 30, 68, 0.88);
+      --glass-border: rgba(96, 165, 250, 0.25);
+      --glass-border-bright: rgba(125, 211, 252, 0.50);
+      --blue-500: #2563eb;
+      --blue-600: #1d4ed8;
+      --blue-400: #38bdf8;
+      --blue-300: #7dd3fc;
+      --text-main: #eff6ff;
+      --text-soft: #bae6fd;
+      --text-muted: #93b4db;
+      --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.58);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Inter", "Segoe UI Variable Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(37, 99, 235, 0.24), transparent 40%),
+        radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.18), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(29, 78, 216, 0.16), transparent 50%),
+        linear-gradient(180deg, #030916 0%, #051229 48%, #030814 100%);
+      background-attachment: fixed;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 42px 42px;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky Blue-Glass Navbar */
+    .navbar-wrap {
+      position: sticky;
+      top: 16px;
+      z-index: 100;
+      padding: 16px 24px 0;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      background: rgba(6, 18, 40, 0.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.42));
+    }
+
+    .ver-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--blue-300);
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid var(--glass-border-bright);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-soft);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: color 0.16s ease;
+    }
+
+    .nav-links a:hover { color: #ffffff; }
+
+    .nav-cta {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff !important;
+      padding: 8px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--glass-border-bright);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .nav-cta:hover {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+
+    /* Hero Stage */
+    .hero {
+      padding: 46px 0 32px;
+    }
+
+    .hero-card {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 32px;
+      align-items: center;
+      padding: 44px;
+      background: linear-gradient(145deg, rgba(10, 29, 66, 0.86), rgba(5, 16, 38, 0.92));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue-300);
+      background: rgba(37, 99, 235, 0.22);
+      border: 1px solid var(--glass-border-bright);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+
+    .hero h1 .accent {
+      background: linear-gradient(135deg, #7dd3fc 10%, #38bdf8 55%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 1.06rem;
+      margin-bottom: 26px;
+      max-width: 640px;
+    }
+
+    .hero-sub code {
+      color: var(--blue-300);
+      background: rgba(37, 99, 235, 0.18);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.92em;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border: 1px solid var(--glass-border-bright);
+      box-shadow: 0 12px 28px rgba(29, 78, 216, 0.44);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(56, 189, 248, 0.36);
+    }
+
+    .btn-secondary {
+      background: rgba(10, 29, 66, 0.72);
+      color: var(--text-soft);
+      border: 1px solid var(--glass-border);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      border-color: var(--glass-border-bright);
+      color: #ffffff;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      background: rgba(15, 38, 82, 0.65);
+      border: 1px solid var(--glass-border);
+      padding: 5px 12px;
+      border-radius: 10px;
+    }
+
+    .hero-logo-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-pedestal {
+      width: 224px;
+      height: 224px;
+      border-radius: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.25), rgba(7, 22, 48, 0.88));
+      border: 1.5px solid var(--glass-border-bright);
+      box-shadow: 0 24px 60px rgba(29, 78, 216, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .logo-pedestal img {
+      width: 176px;
+      height: 176px;
+      filter: drop-shadow(0 12px 26px rgba(37, 99, 235, 0.55));
+    }
+
+    .platform-mini {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Sections */
+    section { padding: 38px 0; }
+
+    .section-head {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 28px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+      font-weight: 850;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* Downloads Grid */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
+    }
+
+    .dl-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 26px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .dl-card.recommended {
+      border: 1.5px solid var(--blue-400);
+      background: linear-gradient(155deg, rgba(16, 46, 102, 0.86), rgba(7, 22, 50, 0.90));
+      box-shadow: 0 20px 52px rgba(37, 99, 235, 0.28);
+    }
+
+    .dl-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--glass-border-bright);
+    }
+
+    .os-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--blue-300);
+      background: rgba(37, 99, 235, 0.22);
+      border: 1px solid var(--glass-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .dl-card h3 {
+      font-size: 1.25rem;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .dl-card p {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+      margin-bottom: 14px;
+    }
+
+    .dl-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--text-soft);
+      font-size: 0.88rem;
+    }
+
+    .dl-list li::before {
+      content: "✓ ";
+      color: var(--blue-400);
+      font-weight: 800;
+    }
+
+    .dl-btn {
+      display: block;
+      text-align: center;
+      padding: 12px 18px;
+      border-radius: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border: 1px solid var(--glass-border-bright);
+      margin-bottom: 10px;
+      transition: filter 0.15s ease;
+    }
+
+    .dl-btn:hover { filter: brightness(1.12); }
+
+    .code-mini {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.78rem;
+      color: var(--blue-300);
+      background: rgba(3, 10, 24, 0.82);
+      border: 1px solid rgba(96, 165, 250, 0.18);
+      border-radius: 9px;
+      padding: 8px 10px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    /* Live Interactive Theme Studio */
+    .studio-wrap {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .theme-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .theme-btn {
+      cursor: pointer;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      background: rgba(11, 31, 68, 0.72);
+      border: 1.5px solid var(--glass-border);
+      transition: all 0.14s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--blue-400);
+      color: #ffffff;
+    }
+
+    .theme-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: var(--blue-300);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    .mock-window {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid #2563eb;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.52);
+      transition: border-color 0.18s ease;
+    }
+
+    .mock-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.22);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .mock-title-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .mock-title-left img {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+    }
+
+    .mock-dots { display: flex; gap: 7px; }
+    .mock-dots span { width: 11px; height: 11px; border-radius: 50%; display: block; }
+
+    .mock-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.22);
+      flex-wrap: wrap;
+    }
+
+    .mock-pill {
+      padding: 4px 11px;
+      border-radius: 8px;
+      border: 1.5px solid #3b82f6;
+      background: rgba(37, 99, 235, 0.22);
+    }
+
+    .mock-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 5px 12px;
+      border-radius: 8px 8px 0 0;
+      border: 1.5px solid #60a5fa;
+      border-bottom: none;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-left: auto;
+    }
+
+    .mock-body {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      min-height: 285px;
+    }
+
+    .mock-editor {
+      padding: 16px 18px;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.88rem;
+      line-height: 1.72;
+      border-right: 1px solid rgba(96, 165, 250, 0.2);
+    }
+
+    .code-line {
+      display: flex;
+      gap: 14px;
+      padding: 1px 8px;
+      border-radius: 6px;
+    }
+
+    .ln { opacity: 0.48; user-select: none; min-width: 22px; text-align: right; }
+
+    .mock-inspector {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.84rem;
+    }
+
+    .reg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .reg-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.82rem;
+    }
+
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .preset-strip span {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(11, 31, 68, 0.55);
+      border: 1px solid rgba(96, 165, 250, 0.18);
+    }
+
+    /* Showcase Cards */
+    .cards-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card h3 { font-size: 1.15rem; margin-bottom: 8px; color: #ffffff; }
+    .card p { color: var(--text-muted); font-size: 0.94rem; }
+    .shot img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      margin-top: 14px;
+      display: block;
+    }
+
+    /* Feature Grid */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .feat-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .feat-icon { font-size: 1.5rem; margin-bottom: 10px; }
+    .feat-card h3 { font-size: 1.1rem; color: #ffffff; margin-bottom: 8px; }
+    .feat-card p { color: var(--text-muted); font-size: 0.92rem; }
+    .feat-card code {
+      color: var(--blue-300);
+      background: rgba(37, 99, 235, 0.2);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: "Cascadia Code", "Consolas", monospace;
+    }
+
+    /* Shortcuts Grid */
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .kbd-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    kbd {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(37, 99, 235, 0.34);
+      border: 1px solid var(--glass-border-bright);
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 34px 0 42px;
+      margin-top: 32px;
+      border-top: 1px solid rgba(96, 165, 250, 0.16);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: var(--blue-300);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover { color: #ffffff; }
+
+    @media (max-width: 860px) {
+      .hero-card { grid-template-columns: 1fr; padding: 28px; text-align: center; }
+      .hero-actions, .hero-badges { justify-content: center; }
+      .mock-body { grid-template-columns: 1fr; }
+      .cards-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar-wrap">
+    <nav class="navbar">
+      <a class="brand" href="#">
+        <img src="logo.svg" alt="M4++ Logo" />
+        <span>M4++</span>
+        <span class="ver-pill">v6.4.0</span>
+      </a>
+      <div class="nav-links">
+        <a href="#downloads">Installers</a>
+        <a href="#theme-studio">25 Themes</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#features">Features</a>
+        <a href="#shortcuts">Shortcuts</a>
+        <a href="userguide.htm">Interactive Guide</a>
+        <a href="https://github.com/Zanwer-T/M4pp/releases/latest" id="nav-repo-link" class="nav-cta">GitHub Release</a>
+      </div>
+    </nav>
+  </div>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-card">
+        <div>
+          <div class="eyebrow">Native C &amp; C++ Studio</div>
+          <h1>Write, Compile &amp; Debug in <span class="accent">Sapphire Speed.</span></h1>
+          <p class="hero-sub">
+            M4++ is a fast native C &amp; C++ IDE crafted with a bold royal-blue programming identity: <strong>25 built-in themes</strong> with instant (~150&nbsp;ms) cached theme switching, rounded bordered controls, hideable <code>Explorer</code> &amp; <code>Messages</code> dock panels, live GDB register diffing, and standalone zero-dependency installers.
+          </p>
+          <div class="hero-actions">
+            <a href="#downloads" id="hero-primary-dl" class="btn-primary">
+              <span>Download Installer (v6.4.0)</span>
+            </a>
+            <a href="userguide.htm" class="btn-secondary">
+              <span>Open Interactive User Guide &amp; Tour</span>
+            </a>
+          </div>
+          <div class="hero-badges">
+            <span class="badge">⚡ Fast Cached Theme Switching (~150 ms)</span>
+            <span class="badge">🔵 Signature M4++ Sapphire &amp; 25 Themes</span>
+            <span class="badge">🧩 Hideable Explorer &amp; Messages Panels</span>
+            <span class="badge">🖥️ Windows • Linux (.deb/.rpm) • macOS</span>
+          </div>
+        </div>
+        <div class="hero-logo-stage">
+          <div class="logo-pedestal">
+            <img src="logo.svg" alt="M4++ Royal Blue Programming Logo" />
+          </div>
+          <div class="platform-mini">Free &amp; Open Source • GNU GPL-2.0+</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cross-Platform Downloads -->
+    <section id="downloads">
+      <div class="section-head">
+        <h2>Standalone Deep-Sapphire Installers for Every Platform</h2>
+        <p>Every platform ships with the matching blue-glass 4-step Graphical Setup Wizard, clean uninstaller, all 25 themes, and offline interactive HTML User Guide.</p>
+      </div>
+      <div class="dl-grid">
+        <div class="dl-card" id="card-windows">
+          <div class="dl-top">
+            <span class="os-tag">Windows 10 / 11 • x64</span>
+            <h3>Windows Setup (.exe)</h3>
+            <p>100% self-contained 64-bit deep-sapphire WPF Acrylic Setup Wizard &amp; <code>Uninstall-M4++.exe</code> with all Qt6 &amp; MinGW runtime DLLs bundled.</p>
+            <ul class="dl-list">
+              <li>Zero external DLL dependencies on any Windows PC</li>
+              <li>Current User or All Users (UAC) + .c/.cpp/.h associations</li>
+              <li>Theme-synced Windows 10/11 DWM titlebar &amp; taskbar icon</li>
+            </ul>
+          </div>
+          <div>
+            <a href="https://github.com/Zanwer-T/M4pp/releases/latest/download/M4++-Installer.exe" data-asset="M4++-Installer.exe" class="dl-btn asset-link">Download Windows .exe (32.1 MB)</a>
+            <div class="code-mini">M4++-Installer.exe /SILENT</div>
+          </div>
+        </div>
+
+        <div class="dl-card" id="card-linux">
+          <div class="dl-top">
+            <span class="os-tag">Linux • GTK3 / .deb / .rpm</span>
+            <h3>Linux Setup (.run / .deb / .rpm)</h3>
+            <p>Self-extracting blue-glass GTK3 Setup Wizard supporting rootless <code>~/.local</code> install or native <code>.deb</code> &amp; <code>.rpm</code> package creation.</p>
+            <ul class="dl-list">
+              <li>Ubuntu / Debian (.deb) &amp; Fedora / RHEL (.rpm)</li>
+              <li>Multi-size hicolor icons &amp; desktop launcher</li>
+              <li>All 25 built-in themes &amp; offline HTML guide</li>
+            </ul>
+          </div>
+          <div>
+            <a href="https://github.com/Zanwer-T/M4pp/releases/latest/download/M4++-Linux-Installer.run" data-asset="M4++-Linux-Installer.run" class="dl-btn asset-link">Download Linux .run Wizard</a>
+            <div class="code-mini">chmod +x M4++-Linux-Installer.run &amp;&amp; ./M4++-Linux-Installer.run</div>
+          </div>
+        </div>
+
+        <div class="dl-card" id="card-macos">
+          <div class="dl-top">
+            <span class="os-tag">macOS • Apple Silicon &amp; Intel</span>
+            <h3>macOS Setup (.command / .pkg / .dmg)</h3>
+            <p>Finder double-clickable deep-sapphire Setup Wizard building <code>M4++.app</code> with Retina <code>m4pp.icns</code>, plus native <code>.pkg</code> &amp; <code>.dmg</code> export.</p>
+            <ul class="dl-list">
+              <li>Universal Apple Silicon (arm64) &amp; Intel support</li>
+              <li>Installs cleanly to /Applications or ~/Applications</li>
+              <li>One-click .pkg Wizard &amp; .dmg Disk Image build</li>
+            </ul>
+          </div>
+          <div>
+            <a href="https://github.com/Zanwer-T/M4pp/releases/latest/download/M4++-macOS-Installer.command" data-asset="M4++-macOS-Installer.command" class="dl-btn asset-link">Download macOS Setup</a>
+            <div class="code-mini">./M4++-macOS-Installer.command --build-pkg-dmg</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Interactive 25-Theme Preview Studio -->
+    <section id="theme-studio">
+      <div class="section-head">
+        <h2>25 Built-In Themes with Instant Quick Switch &amp; Settings</h2>
+        <p>Switch effortlessly under <strong>View → Theme</strong> (System, Light, Dark, High Contrast, M4++, and the Top 10 Famous Themes) or browse all 25 themes in <strong>Tools → Options → Environment → Appearance</strong>.</p>
+      </div>
+      <div class="studio-wrap">
+        <div class="theme-pills" id="theme-pills">
+          <button class="theme-btn active" data-theme="m4">M4++ (Sapphire)</button>
+          <button class="theme-btn" data-theme="contrast">High Contrast</button>
+          <button class="theme-btn" data-theme="dark">Dark</button>
+          <button class="theme-btn" data-theme="light">Light</button>
+          <button class="theme-btn" data-theme="onedark">One Dark Pro</button>
+          <button class="theme-btn" data-theme="dracula">Dracula</button>
+          <button class="theme-btn" data-theme="tokyo">Tokyo Night</button>
+          <button class="theme-btn" data-theme="catppuccin">Catppuccin</button>
+          <button class="theme-btn" data-theme="github">GitHub Theme</button>
+          <button class="theme-btn" data-theme="gruvbox">Gruvbox</button>
+          <button class="theme-btn" data-theme="nord">Nord</button>
+          <button class="theme-btn" data-theme="monokai">Monokai Pro</button>
+          <button class="theme-btn" data-theme="solarized">Solarized</button>
+          <button class="theme-btn" data-theme="nightowl">Night Owl</button>
+        </div>
+
+        <div class="mock-window" id="mock-win">
+          <div class="mock-titlebar" id="mock-tb">
+            <div class="mock-title-left">
+              <img src="logo.svg" alt="" />
+              <span id="mock-title-text">matrix_solver.cpp - M4++ 6.4.0 (Theme: M4++)</span>
+            </div>
+            <div class="mock-dots">
+              <span style="background:#38bdf8;"></span>
+              <span style="background:#fbbf24;"></span>
+              <span style="background:#f87171;"></span>
+            </div>
+          </div>
+          <div class="mock-toolbar" id="mock-bar">
+            <span class="mock-pill" id="mock-pill-1">Explorer</span>
+            <span class="mock-pill" id="mock-pill-2">Messages</span>
+            <span class="mock-pill" id="mock-pill-3">Compile &amp; Run (F11)</span>
+            <span class="mock-tab" id="mock-tab"><span>matrix_solver.cpp</span><span style="opacity:0.85;">×</span></span>
+          </div>
+          <div class="mock-body" id="mock-body">
+            <div class="mock-editor" id="mock-ed">
+              <div class="code-line"><span class="ln">01</span><span><span class="cm">// M4++ C++20 Parallel Vector Accumulator</span></span></div>
+              <div class="code-line"><span class="ln">02</span><span><span class="kw">#include</span> &lt;iostream&gt;</span></div>
+              <div class="code-line"><span class="ln">03</span><span><span class="kw">#include</span> &lt;vector&gt;</span></div>
+              <div class="code-line"><span class="ln">04</span><span></span></div>
+              <div class="code-line"><span class="ln">05</span><span><span class="kw">int</span> main() {</span></div>
+              <div class="code-line"><span class="ln">06</span><span>&nbsp;&nbsp;std::vector&lt;<span class="kw">int</span>&gt; bus = { 0x1A, 0x3E, 0x7F, 0xC4 };</span></div>
+              <div class="code-line" id="mock-trace-line"><span class="ln">07</span><span>&nbsp;&nbsp;<span class="kw">int</span> acc = 0; <span class="cm">// ← Active GDB Breakpoint</span></span></div>
+              <div class="code-line"><span class="ln">08</span><span>&nbsp;&nbsp;<span class="kw">for</span> (<span class="kw">int</span> v : bus) acc = (acc * 31) ^ v;</span></div>
+              <div class="code-line"><span class="ln">09</span><span>&nbsp;&nbsp;std::cout &lt;&lt; <span class="cm">"Checksum: 0x"</span> &lt;&lt; std::hex &lt;&lt; acc &lt;&lt; <span class="cm">'\n'</span>;</span></div>
+              <div class="code-line"><span class="ln">10</span><span>}</span></div>
+            </div>
+            <div class="mock-inspector" id="mock-insp">
+              <div style="font-weight:800;font-size:0.82rem;letter-spacing:0.06em;">LIVE GDB REGISTERS</div>
+              <div class="reg-grid">
+                <div class="reg-box" id="mock-changed-reg"><span>RAX*</span><strong>0x0003E7F</strong></div>
+                <div class="reg-box"><span>RBX</span><strong>0x0000000</strong></div>
+                <div class="reg-box"><span>RCX*</span><strong>0x000007F</strong></div>
+                <div class="reg-box"><span>RDX</span><strong>0x000001F</strong></div>
+                <div class="reg-box"><span>RSP</span><strong>0x05FFAA0</strong></div>
+                <div class="reg-box"><span>RIP*</span><strong>0x04015B4</strong></div>
+              </div>
+              <div class="reg-box" style="justify-content:space-between;font-weight:700;">
+                <span>GCC C++20 • 0 errors</span><span>0.24s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preset-strip">
+          <span>+ 10 Studio Presets in Settings:</span>
+          <span>Midnight Blue</span><span>Amber Terminal</span><span>Solarized Light</span>
+          <span>Forest</span><span>Plum</span><span>Rosewood</span><span>Arctic</span>
+          <span>Coffee</span><span>Phosphor Green</span><span>Paper Sepia</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Showcase -->
+    <section id="showcase">
+      <div class="section-head">
+        <h2>Workbench Highlights</h2>
+        <p>Crafted for clean visual focus, crisp button borders, and zero-friction C/C++ development.</p>
+      </div>
+      <div class="cards-2">
+        <div class="card shot">
+          <h3>Signature M4++ Deep Sapphire Workbench</h3>
+          <p>Deep royal-sapphire theme, rounded bordered controls, hideable Explorer &amp; Messages panels, compact menus, and synced Windows 10/11 DWM titlebar.</p>
+          <img src="showcase_m4.png" alt="M4++ Deep Sapphire Workbench" />
+        </div>
+        <div class="card shot">
+          <h3>Pure #000000 Electric-Blue High Contrast</h3>
+          <p>Zero-glare pitch-black canvas with razor-sharp electric cyan-blue syntax tokens and crisp high-visibility focus borders.</p>
+          <img src="showcase_contrast.png" alt="M4++ High Contrast Mode" />
+        </div>
+        <div class="card shot">
+          <h3>Live GDB Disassembly &amp; Mutated Register Diff</h3>
+          <p>Tracks CPU register snapshots across single-steps and lights up changed registers in sapphire contrast.</p>
+          <img src="showcase_debugger.png" alt="M4++ Live GDB Disassembly & Register Diff" />
+        </div>
+        <div class="card shot">
+          <h3>Deep-Sapphire 4-Step Setup Wizard</h3>
+          <p>Matching blue-glass graphical installer and uninstaller across Windows, Linux, and macOS.</p>
+          <img src="showcase_installer.png" alt="M4++ Setup Wizard" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture & Features -->
+    <section id="features">
+      <div class="section-head">
+        <h2>Engineered for Speed, Clarity &amp; Portability</h2>
+        <p>Every interaction — from switching themes to hiding sidebars and compiling C++20 — stays fast and responsive.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <div class="feat-icon">⚡</div>
+          <h3>Instant Cached Theme Switching</h3>
+          <p>In-memory SVG icon caching, lazy Settings initialization (~73&nbsp;ms open), and zero-freeze theme swaps switch between any of the 25 themes in ~150&nbsp;ms.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🧩</div>
+          <h3>Hideable Explorer &amp; Messages Panels</h3>
+          <p>Collapse or completely hide the <code>Explorer</code> (<code>Ctrl+Alt+E</code>) and <code>Messages</code> (<code>Ctrl+Alt+M</code>) panels from their headers, toolbar pills, or the <code>View</code> menu.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🔵</div>
+          <h3>Rounded Controls &amp; Crisp Borders</h3>
+          <p>Clearly defined button borders, compact proportional dropdown menus, and high-DPI vector SVG tab close buttons inset cleanly away from tab corners.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🛠️</div>
+          <h3>GCC / MinGW-w64 &amp; GDB Integrated</h3>
+          <p>Auto-detects GCC/G++ toolchains for one-key C/C++17/C++20 compilation, single-step GDB debugging, breakpoints, watches, and live disassembly.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🪟</div>
+          <h3>Native OS Titlebar Sync</h3>
+          <p>Windows 10/11 DWM caption, border, and dark-mode attributes sync live with every theme change, with crisp taskbar icon &amp; AUMID binding.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">📘</div>
+          <h3>Offline Interactive User Guide</h3>
+          <p>Press <code>F1</code> anytime to browse the built-in deep-sapphire HTML documentation, C/C++ reference cards, and interactive options tour.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Keyboard Shortcuts -->
+    <section id="shortcuts">
+      <div class="section-head">
+        <h2>Essential Workbench Shortcuts</h2>
+        <p>Stay in flow from editing to compilation, debugging, and distraction-free coding.</p>
+      </div>
+      <div class="kbd-grid">
+        <div class="kbd-card"><span>Compile File / Project</span><kbd>F9</kbd></div>
+        <div class="kbd-card"><span>Run Executable</span><kbd>F10</kbd></div>
+        <div class="kbd-card"><span>Compile &amp; Run</span><kbd>F11</kbd></div>
+        <div class="kbd-card"><span>Start GDB Debugger</span><kbd>F5</kbd></div>
+        <div class="kbd-card"><span>Step Over / Step Into</span><kbd>F7 / F8</kbd></div>
+        <div class="kbd-card"><span>Toggle Explorer Panel</span><kbd>Ctrl + Alt + E</kbd></div>
+        <div class="kbd-card"><span>Toggle Messages Panel</span><kbd>Ctrl + Alt + M</kbd></div>
+        <div class="kbd-card"><span>Toggle Breakpoint</span><kbd>Ctrl + F5</kbd></div>
+        <div class="kbd-card"><span>Zoom Editor Font</span><kbd>Ctrl + Scroll</kbd></div>
+        <div class="kbd-card"><span>Interactive Guide</span><kbd>F1</kbd></div>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>M4++ v6.4.0</strong> • Deep-Sapphire C &amp; C++ Studio • Licensed under GNU GPL-2.0+
+      </div>
+      <div style="display:flex;gap:20px;">
+        <a href="userguide.htm">Full User Guide &amp; Tour</a>
+        <a href="https://github.com/Zanwer-T/M4pp" id="footer-repo-link">GitHub Repository</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var host = window.location.hostname || "";
+      var pathParts = (window.location.pathname || "/").split("/").filter(Boolean);
+      var repoUrl = "https://github.com/Zanwer-T/M4pp";
+      if (host.endsWith(".github.io")) {
+        var owner = host.replace(".github.io", "");
+        var repo = pathParts.length > 0 ? pathParts[0] : "M4pp";
+        repoUrl = "https://github.com/" + owner + "/" + repo;
+      }
+
+      var navRepo = document.getElementById("nav-repo-link");
+      var footRepo = document.getElementById("footer-repo-link");
+      if (navRepo) navRepo.href = repoUrl + "/releases/latest";
+      if (footRepo) footRepo.href = repoUrl;
+
+      document.querySelectorAll(".asset-link").forEach(function (el) {
+        var file = el.getAttribute("data-asset");
+        if (file) el.href = repoUrl + "/releases/latest/download/" + file;
+      });
+
+      var ua = navigator.userAgent || "";
+      var plat = navigator.platform || "";
+      var heroBtn = document.getElementById("hero-primary-dl");
+      if (/Mac/i.test(plat) || /Mac OS/i.test(ua)) {
+        document.getElementById("card-macos").classList.add("recommended");
+        if (heroBtn) {
+          heroBtn.querySelector("span").textContent = "Download for macOS (v6.4.0)";
+          heroBtn.href = repoUrl + "/releases/latest/download/M4++-macOS-Installer.command";
+        }
+      } else if (/Linux/i.test(plat) || /Linux/i.test(ua)) {
+        document.getElementById("card-linux").classList.add("recommended");
+        if (heroBtn) {
+          heroBtn.querySelector("span").textContent = "Download for Linux (.run / .deb / .rpm)";
+          heroBtn.href = repoUrl + "/releases/latest/download/M4++-Linux-Installer.run";
+        }
+      } else {
+        document.getElementById("card-windows").classList.add("recommended");
+        if (heroBtn) {
+          heroBtn.querySelector("span").textContent = "Download for Windows x64 (.exe)";
+          heroBtn.href = repoUrl + "/releases/latest/download/M4++-Installer.exe";
+        }
+      }
+
+      var presets = {
+        m4:         { name: "M4++",          tbBg: "#071630", tbFg: "#eaf4ff", border: "#3b82f6", edBg: "#0a1d3e", edFg: "#eaf4ff", inspBg: "#071630", traceBg: "#1d4ed8", traceFg: "#ffffff", kw: "#38bdf8", cm: "#7ea2d4" },
+        contrast:   { name: "High Contrast", tbBg: "#000000", tbFg: "#5ce1ff", border: "#00bfff", edBg: "#000000", edFg: "#e0f7ff", inspBg: "#000000", traceBg: "#003b66", traceFg: "#ffffff", kw: "#00e5ff", cm: "#38bdf8" },
+        dark:       { name: "Dark",          tbBg: "#111827", tbFg: "#e5edf8", border: "#3b82f6", edBg: "#161f30", edFg: "#e5edf8", inspBg: "#111827", traceBg: "#2563eb", traceFg: "#ffffff", kw: "#60a5fa", cm: "#8899b4" },
+        light:      { name: "Light",         tbBg: "#f1f5fb", tbFg: "#0f172a", border: "#2563eb", edBg: "#ffffff", edFg: "#0f172a", inspBg: "#f8fbff", traceBg: "#dbeafe", traceFg: "#1e3a8a", kw: "#1d4ed8", cm: "#64748b" },
+        onedark:    { name: "One Dark Pro",  tbBg: "#21252b", tbFg: "#abb2bf", border: "#61afef", edBg: "#282c34", edFg: "#abb2bf", inspBg: "#21252b", traceBg: "#2c313a", traceFg: "#ffffff", kw: "#c678dd", cm: "#5c6370" },
+        dracula:    { name: "Dracula",       tbBg: "#21222c", tbFg: "#f8f8f2", border: "#bd93f9", edBg: "#282a36", edFg: "#f8f8f2", inspBg: "#21222c", traceBg: "#44475a", traceFg: "#f8f8f2", kw: "#ff79c6", cm: "#6272a4" },
+        tokyo:      { name: "Tokyo Night",   tbBg: "#16161e", tbFg: "#c0caf5", border: "#7aa2f7", edBg: "#1a1b26", edFg: "#c0caf5", inspBg: "#16161e", traceBg: "#283457", traceFg: "#ffffff", kw: "#bb9af7", cm: "#565f89" },
+        catppuccin: { name: "Catppuccin",    tbBg: "#181825", tbFg: "#cdd6f4", border: "#89b4fa", edBg: "#1e1e2e", edFg: "#cdd6f4", inspBg: "#181825", traceBg: "#313244", traceFg: "#cdd6f4", kw: "#cba6f7", cm: "#6c7086" },
+        github:     { name: "GitHub Theme",  tbBg: "#0d1117", tbFg: "#e6edf3", border: "#58a6ff", edBg: "#0d1117", edFg: "#e6edf3", inspBg: "#161b22", traceBg: "#1f6feb", traceFg: "#ffffff", kw: "#ff7b72", cm: "#8b949e" },
+        gruvbox:    { name: "Gruvbox",       tbBg: "#282828", tbFg: "#ebdbb2", border: "#fabd2f", edBg: "#1d2021", edFg: "#ebdbb2", inspBg: "#282828", traceBg: "#504945", traceFg: "#fbf1c7", kw: "#fe8019", cm: "#928374" },
+        nord:       { name: "Nord",          tbBg: "#2e3440", tbFg: "#eceff4", border: "#88c0d0", edBg: "#242933", edFg: "#eceff4", inspBg: "#2e3440", traceBg: "#434c5e", traceFg: "#eceff4", kw: "#81a1c1", cm: "#7b88a1" },
+        monokai:    { name: "Monokai Pro",   tbBg: "#221f22", tbFg: "#fcfcfa", border: "#ffd866", edBg: "#2d2a2e", edFg: "#fcfcfa", inspBg: "#221f22", traceBg: "#49464b", traceFg: "#fcfcfa", kw: "#ff6188", cm: "#727072" },
+        solarized:  { name: "Solarized",     tbBg: "#00212b", tbFg: "#93a1a1", border: "#268bd2", edBg: "#002b36", edFg: "#93a1a1", inspBg: "#00212b", traceBg: "#073642", traceFg: "#fdf6e3", kw: "#268bd2", cm: "#586e75" },
+        nightowl:   { name: "Night Owl",     tbBg: "#01111d", tbFg: "#d6deeb", border: "#82aaff", edBg: "#011627", edFg: "#d6deeb", inspBg: "#01111d", traceBg: "#1d3b53", traceFg: "#ffffff", kw: "#c792ea", cm: "#637777" }
+      };
+
+      function applyPreview(key) {
+        var t = presets[key] || presets.m4;
+        var win = document.getElementById("mock-win");
+        var tb = document.getElementById("mock-tb");
+        var bar = document.getElementById("mock-bar");
+        var ed = document.getElementById("mock-ed");
+        var insp = document.getElementById("mock-insp");
+        var trace = document.getElementById("mock-trace-line");
+        var chg = document.getElementById("mock-changed-reg");
+        var tab = document.getElementById("mock-tab");
+
+        win.style.borderColor = t.border;
+        tb.style.backgroundColor = t.tbBg;
+        tb.style.color = t.tbFg;
+        bar.style.backgroundColor = t.tbBg;
+        bar.style.color = t.tbFg;
+        bar.style.borderBottomColor = t.border;
+        ed.style.backgroundColor = t.edBg;
+        ed.style.color = t.edFg;
+        insp.style.backgroundColor = t.inspBg;
+        insp.style.color = t.tbFg;
+        trace.style.backgroundColor = t.traceBg;
+        trace.style.color = t.traceFg;
+        chg.style.backgroundColor = t.traceBg;
+        chg.style.color = t.traceFg;
+        chg.style.borderColor = t.border;
+        tab.style.backgroundColor = t.edBg;
+        tab.style.color = t.edFg;
+        tab.style.borderColor = t.border;
+        document.getElementById("mock-title-text").textContent = "matrix_solver.cpp - M4++ 6.4.0 (Theme: " + t.name + ")";
+
+        bar.querySelectorAll(".mock-pill").forEach(function (el) {
+          el.style.borderColor = t.border;
+          el.style.color = t.tbFg;
+        });
+        ed.querySelectorAll(".kw").forEach(function (el) { el.style.color = t.kw; el.style.fontWeight = "700"; });
+        ed.querySelectorAll(".cm").forEach(function (el) { el.style.color = t.cm; });
+        insp.querySelectorAll(".reg-box").forEach(function (el) {
+          if (el !== chg) {
+            el.style.borderColor = t.border;
+            el.style.backgroundColor = t.edBg;
+            el.style.color = t.edFg;
+          }
+        });
+      }
+
+      document.querySelectorAll("#theme-pills .theme-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#theme-pills .theme-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          applyPreview(btn.getAttribute("data-theme"));
+        });
+      });
+
+      applyPreview("m4");
+    })();
+  </script>
+</body>
+</html>

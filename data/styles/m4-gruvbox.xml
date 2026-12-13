@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Gruvbox -->
+<style-scheme id="m4-gruvbox" name="Gruvbox" version="1.0">
+  <style name="text" foreground="#ebdbb2" background="#282828"/>
+  <style name="selection" foreground="#fbf1c7" background="#504945"/>
+  <style name="selection-unfocused" foreground="#ebdbb2" background="#504945"/>
+  <style name="cursor" foreground="#fb4934"/>
+  <style name="line-numbers" foreground="#a89984" background="#1d2021"/>
+  <style name="current-line" background="#3c3836"/>
+  <style name="bracket-match" foreground="#fbf1c7" background="#504945" bold="true"/>
+  <style name="def:comment" foreground="#928374" italic="true"/>
+  <style name="def:keyword" foreground="#fb4934" bold="true"/>
+  <style name="def:type" foreground="#fabd2f"/>
+  <style name="def:decimal" foreground="#d3869b"/>
+  <style name="def:base-n-integer" foreground="#d3869b"/>
+  <style name="def:string" foreground="#b8bb26"/>
+  <style name="def:preprocessor" foreground="#8ec07c" bold="true"/>
+</style-scheme>

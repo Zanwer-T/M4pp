@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Plum -->
+<style-scheme id="m4-plum" name="Plum" version="1.0">
+  <style name="text" foreground="#f4eafa" background="#211829"/>
+  <style name="selection" foreground="#ffffff" background="#645080"/>
+  <style name="selection-unfocused" foreground="#f4eafa" background="#54345f"/>
+  <style name="cursor" foreground="#e3baff"/>
+  <style name="line-numbers" foreground="#beabd0" background="#31243d"/>
+  <style name="current-line" background="#2d2038"/>
+  <style name="bracket-match" foreground="#ffffff" background="#645080" bold="true"/>
+  <style name="def:comment" foreground="#9c85b3" italic="true"/>
+  <style name="def:keyword" foreground="#e3baff" bold="true"/>
+  <style name="def:type" foreground="#93c5fd"/>
+  <style name="def:decimal" foreground="#fbcfe8"/>
+  <style name="def:base-n-integer" foreground="#fbcfe8"/>
+  <style name="def:string" foreground="#c4b5fd"/>
+  <style name="def:preprocessor" foreground="#d8b4fe" bold="true"/>
+</style-scheme>

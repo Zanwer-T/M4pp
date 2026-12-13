@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Dracula -->
+<style-scheme id="m4-dracula" name="Dracula" version="1.0">
+  <style name="text" foreground="#f8f8f2" background="#282a36"/>
+  <style name="selection" foreground="#f8f8f2" background="#44475a"/>
+  <style name="selection-unfocused" foreground="#f8f8f2" background="#44475a"/>
+  <style name="cursor" foreground="#ff79c6"/>
+  <style name="line-numbers" foreground="#6272a4" background="#21222c"/>
+  <style name="current-line" background="#343746"/>
+  <style name="bracket-match" foreground="#f8f8f2" background="#44475a" bold="true"/>
+  <style name="def:comment" foreground="#6272a4" italic="true"/>
+  <style name="def:keyword" foreground="#ff79c6" bold="true"/>
+  <style name="def:type" foreground="#8be9fd"/>
+  <style name="def:decimal" foreground="#bd93f9"/>
+  <style name="def:base-n-integer" foreground="#bd93f9"/>
+  <style name="def:string" foreground="#f1fa8c"/>
+  <style name="def:preprocessor" foreground="#50fa7b" bold="true"/>
+</style-scheme>

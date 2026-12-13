@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Rosewood -->
+<style-scheme id="m4-rosewood" name="Rosewood" version="1.0">
+  <style name="text" foreground="#4a2e37" background="#fff2ef"/>
+  <style name="selection" foreground="#ffffff" background="#873d53"/>
+  <style name="selection-unfocused" foreground="#4a2e37" background="#ecd1cc"/>
+  <style name="cursor" foreground="#833449"/>
+  <style name="line-numbers" foreground="#73505b" background="#f3e0dc"/>
+  <style name="current-line" background="#f8e5e0"/>
+  <style name="bracket-match" foreground="#ffffff" background="#873d53" bold="true"/>
+  <style name="def:comment" foreground="#8c6972" italic="true"/>
+  <style name="def:keyword" foreground="#833449" bold="true"/>
+  <style name="def:type" foreground="#5b4b8a"/>
+  <style name="def:decimal" foreground="#a34a28"/>
+  <style name="def:base-n-integer" foreground="#a34a28"/>
+  <style name="def:string" foreground="#6c5b7b"/>
+  <style name="def:preprocessor" foreground="#9d174d" bold="true"/>
+</style-scheme>

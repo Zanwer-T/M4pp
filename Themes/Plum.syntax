@@ -1,0 +1,21 @@
+[Editor.Custom]
+Assembler=$00FA8BA7, clNone, 0, 0, 0
+Character=$00FDB5C4, clNone, 0, 0, 0
+Comment=$00B3859C, clNone, 0, 1, 0
+Float=$00E8CFFB, clNone, 0, 0, 0
+Hexadecimal=$00E8CFFB, clNone, 0, 0, 0
+Identifier=$00FAEAF4, clNone, 0, 0, 0
+Illegal Char=$004444FF, $00361C58, 0, 0, 0
+Number=$00E8CFFB, clNone, 0, 0, 0
+Octal=$00E8CFFB, clNone, 0, 0, 0
+Preprocessor=$00FEB4D8, clNone, 1, 0, 0
+Reserved Word=$00FFBAE3, clNone, 1, 0, 0
+Space=$00FAEAF4, $00291821, 0, 0, 0
+String=$00FDB5C4, clNone, 0, 0, 0
+Symbol=$00FEE9ED, clNone, 0, 0, 0
+Selected text=$00FFFFFF, $00805064
+Breakpoints=$00FFFFFF, $004D179D
+Error line=$00FFFFFF, $00361C58
+Active breakpoints=$00FFFFFF, $005F3454
+Gutter=$00D0ABBE, $003D2431
+Folding lines=$00FFBAE3, $003D2431

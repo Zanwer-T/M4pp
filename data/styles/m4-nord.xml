@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Nord -->
+<style-scheme id="m4-nord" name="Nord" version="1.0">
+  <style name="text" foreground="#eceff4" background="#2e3440"/>
+  <style name="selection" foreground="#ffffff" background="#434c5e"/>
+  <style name="selection-unfocused" foreground="#eceff4" background="#334d66"/>
+  <style name="cursor" foreground="#81a1c1"/>
+  <style name="line-numbers" foreground="#7b88a1" background="#242933"/>
+  <style name="current-line" background="#3b4252"/>
+  <style name="bracket-match" foreground="#ffffff" background="#434c5e" bold="true"/>
+  <style name="def:comment" foreground="#616e88" italic="true"/>
+  <style name="def:keyword" foreground="#81a1c1" bold="true"/>
+  <style name="def:type" foreground="#8fbcbb"/>
+  <style name="def:decimal" foreground="#b48ead"/>
+  <style name="def:base-n-integer" foreground="#b48ead"/>
+  <style name="def:string" foreground="#a3be8c"/>
+  <style name="def:preprocessor" foreground="#5e81ac" bold="true"/>
+</style-scheme>

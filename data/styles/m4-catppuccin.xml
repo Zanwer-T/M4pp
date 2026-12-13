@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Catppuccin -->
+<style-scheme id="m4-catppuccin" name="Catppuccin" version="1.0">
+  <style name="text" foreground="#cdd6f4" background="#1e1e2e"/>
+  <style name="selection" foreground="#ffffff" background="#45475a"/>
+  <style name="selection-unfocused" foreground="#cdd6f4" background="#313959"/>
+  <style name="cursor" foreground="#cba6f7"/>
+  <style name="line-numbers" foreground="#6c7086" background="#181825"/>
+  <style name="current-line" background="#2a2b3d"/>
+  <style name="bracket-match" foreground="#ffffff" background="#45475a" bold="true"/>
+  <style name="def:comment" foreground="#6c7086" italic="true"/>
+  <style name="def:keyword" foreground="#cba6f7" bold="true"/>
+  <style name="def:type" foreground="#f9e2af"/>
+  <style name="def:decimal" foreground="#fab387"/>
+  <style name="def:base-n-integer" foreground="#fab387"/>
+  <style name="def:string" foreground="#a6e3a1"/>
+  <style name="def:preprocessor" foreground="#f5c2e7" bold="true"/>
+</style-scheme>

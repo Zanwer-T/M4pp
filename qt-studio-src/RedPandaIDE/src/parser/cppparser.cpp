@@ -1,0 +1,1652 @@
+/*
+ * Copyright (C) 2020-2026 Roy Qu (royqh1979@gmail.com)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+#include "cppparser.h"
+
+#include "cppdeclarationparser.h"
+#include "cppstatementbuilder.h"
+#include "cppsyntaxparser.h"
+#include <qt_utils/utils.h>
+#include <QApplication>
+#include <QDebug>
+#include <QDate>
+#include <QElapsedTimer>
+#include <QQueue>
+#include <QTime>
+
+static QAtomicInt cppParserCount(0);
+
+std::atomic_bool CppParser::sApplicationExiting{false};
+
+CppParser::CppParser()
+    : mParserId(cppParserCount.fetchAndAddRelaxed(1)), mLanguage(ParserLanguage::CPlusPlus),
+      mSerialCount(0), mUniqId(0), mEnabled(true), mSharedByFiles(false),
+      mIsSystemHeader(false),
+      mStatementList(std::make_unique<StatementModel>()),
+      mPreprocessor(std::make_unique<CppPreprocessor>()),
+      mLockCount(0), mParsing(false), mStopParsing(false)
+{
+    updateSerialId();
+    mPreprocessor->setFileInvalidationHandler(
+                [this](const QString &fileName) { invalidateSingleFile(fileName); });
+    mPreprocessor->setStopRequestedHandler([this] { return shouldStopParsing(); });
+}
+
+CppParser::~CppParser()
+{
+    if (sApplicationExiting.load()) {
+        mStatementList.release();
+        mPreprocessor.release();
+        return;
+    }
+    resetForReuse();
+}
+
+void CppParser::prepareForApplicationExit()
+{
+    sApplicationExiting.store(true);
+}
+
+void CppParser::stopParsing()
+{
+    mStopParsing.store(true);
+}
+
+bool CppParser::shouldStopParsing() const
+{
+    return mStopParsing.load() || sApplicationExiting.load();
+}
+
+#ifdef REDPANDA_PARSER_TEST
+void CppParser::resetApplicationExitFlagForTest()
+{
+    sApplicationExiting.store(false);
+}
+#endif
+
+void CppParser::addHardDefineByLine(const QString &line)
+{
+    QMutexLocker locker(&mMutex);
+    mPreprocessor->addHardDefineByLine(line.trimmed());
+}
+
+void CppParser::addProjectFile(const QString &fileName)
+{
+    QMutexLocker locker(&mMutex);
+    mProjectFiles.insert(fileName);
+    mPreprocessor->addProjectFile(fileName);
+}
+
+void CppParser::addIncludePath(const QString &value)
+{
+    QMutexLocker locker(&mMutex);
+    mPreprocessor->addIncludePath(value);
+}
+
+void CppParser::removeProjectFile(const QString &value)
+{
+    QMutexLocker locker(&mMutex);
+    mProjectFiles.remove(value);
+    mPreprocessor->removeProjectFile(value);
+    invalidateSingleFile(value);
+}
+
+void CppParser::internalParse(const QString &fileName)
+{
+    if (fileName.isEmpty() || shouldStopParsing())
+        return;
+    QElapsedTimer timer;
+    timer.start();
+    mPreprocessor->setScanOptions(true, true);
+    CppPreprocessor::Session session;
+    mPreprocessor->preprocess(session, fileName);
+    qint64 preprocessMs = timer.restart();
+    if (shouldStopParsing())
+        return;
+
+    CppTokenizer tokenizer;
+    tokenizer.setStopRequestedHandler([this] { return shouldStopParsing(); });
+    tokenizer.tokenize(session.result);
+    qint64 tokenizeMs = timer.restart();
+    if (shouldStopParsing())
+        return;
+
+    for (const QString &file : outsideBoundaryFiles(fileName))
+        removeStatementsInFile(file);
+
+#ifdef REDPANDA_PARSER_TEST
+    mPreprocessedForTest = session.result;
+    mTokenizerTokensForTest = tokenizer.tokens();
+#endif
+    CppTokenCursor cursor(tokenizer);
+    CppStatementBuilder builder(*mStatementList,
+                                evaluationOptions());
+    const QHash<QString, QStringList> &ancestors = session.boundaryAncestors;
+    collectPreprocessorStatements(tokenizer, ancestors);
+    qint64 parseDeclarationsMs = 0;
+    qint64 buildStatementsMs = 0;
+    QElapsedTimer stepTimer;
+    QHash<QString, qint64> declarationFileTimes;
+    QElapsedTimer declarationFileTimer;
+    declarationFileTimer.start();
+    QHash<QString, int> occurrences;
+    QString currentFile;
+    QString currentAncestor;
+    while (!cursor.atEnd()) {
+        if (shouldStopParsing())
+            return;
+        const CppTokenizer::Token &token = cursor.current();
+        if (token.kind == CppTokenizer::TokenKind::FileBoundary) {
+            declarationFileTimes[currentFile] += declarationFileTimer.restart();
+            currentFile = token.fileName;
+            int occurrence = occurrences.value(currentFile, 0);
+            occurrences[currentFile] = occurrence + 1;
+            currentAncestor = ancestors.value(currentFile).value(occurrence);
+            cursor.advance();
+            continue;
+        }
+        if (token.kind == CppTokenizer::TokenKind::Preprocessor) {
+            cursor.advance();
+            continue;
+        }
+        DeclarationInfo declaration;
+        CppSyntaxParser parser(cursor, evaluationOptions(), [this] {
+            return QString("__RED_PANDA_IDE__%1").arg(++mUniqId);
+        });
+        stepTimer.start();
+        if (parser.parseDeclaration(declaration)) {
+            parseDeclarationsMs += stepTimer.restart();
+            if (shouldStopParsing())
+                return;
+            StatementBuildContext context;
+            context.fileName = declaration.fileName.isEmpty() ? currentFile : declaration.fileName;
+            context.boundaryAncestor = currentAncestor;
+            context.fileInfo = mPreprocessor->findFileInfo(context.fileName).get();
+            context.inProject = mProjectFiles.contains(context.fileName);
+            context.inSystemHeader = !currentAncestor.isEmpty()
+                    || ::isSystemHeaderFile(context.fileName, mPreprocessor->includePaths());
+            stepTimer.start();
+            builder.build(declaration, context);
+            buildStatementsMs += stepTimer.restart();
+            continue;
+        }
+        cursor.advance();
+    }
+    declarationFileTimes[currentFile] += declarationFileTimer.restart();
+    QList<QPair<QString, qint64>> sortedTimes;
+    for (auto it = declarationFileTimes.constBegin(); it != declarationFileTimes.constEnd(); ++it)
+        sortedTimes.append(qMakePair(it.key(), it.value()));
+    std::sort(sortedTimes.begin(), sortedTimes.end(), [](const auto &left, const auto &right) {
+        return left.second > right.second;
+    });
+    for (int i = 0; i < qMin(10, sortedTimes.count()); ++i)
+        qWarning() << "PARSE_FILE_TIMING" << sortedTimes[i].first << sortedTimes[i].second;
+    qWarning() << "PARSE_TIMING" << fileName
+               << "preprocess" << preprocessMs
+               << "tokenize" << tokenizeMs
+               << "parseDeclarations" << parseDeclarationsMs
+               << "buildStatements" << buildStatementsMs
+               << "declarations" << timer.restart();
+}
+
+void CppParser::collectPreprocessorStatements(
+        const CppTokenizer &tokenizer,
+        const QHash<QString, QStringList> &boundaryAncestors)
+{
+    QHash<QString, int> occurrences;
+    QString currentFile;
+    QString currentAncestor;
+    for (const CppTokenizer::Token &token : tokenizer.tokens()) {
+        if (shouldStopParsing())
+            return;
+        if (token.kind == CppTokenizer::TokenKind::FileBoundary) {
+            currentFile = token.fileName;
+            int occurrence = occurrences.value(currentFile, 0);
+            occurrences[currentFile] = occurrence + 1;
+            currentAncestor = boundaryAncestors.value(currentFile).value(occurrence);
+            continue;
+        }
+        if (token.kind != CppTokenizer::TokenKind::Preprocessor
+                || !token.text.startsWith("#define ")) {
+            continue;
+        }
+        QString name, args, value;
+        mPreprocessor->getDefineParts(token.text.mid(7).trimmed(), name, args, value);
+        if (name.isEmpty())
+            continue;
+        auto statement = StatementFactory::createPreprocessor(PStatement(), name, name);
+        std::dynamic_pointer_cast<Statement>(statement)->args = args;
+        std::dynamic_pointer_cast<Statement>(statement)->value = value;
+        statement->definition = StatementOccurrence{
+            currentFile,
+            SourceRange{token.position,
+                        SourcePosition{token.position.ch + token.text.length() - 1,
+                                       token.position.line}},
+            currentAncestor, {}};
+        setStatementHasDefinition(statement, true);
+        statement->properties.setFlag(StatementProperty::InProject,
+                                      mProjectFiles.contains(currentFile));
+        statement->properties.setFlag(StatementProperty::InSystemHeader,
+            !currentAncestor.isEmpty()
+                    || ::isSystemHeaderFile(currentFile, mPreprocessor->includePaths()));
+        mStatementList->add(statement);
+        PParsedFileInfo fileInfo = mPreprocessor->findFileInfo(currentFile);
+        if (fileInfo)
+            fileInfo->addStatement(statement);
+    }
+}
+
+void CppParser::clearAnalysisResults()
+{
+    mStatementList->clear();
+    mPreprocessor->clearAnalysisResults();
+    mActiveFileName.clear();
+    mActiveContextFilename.clear();
+    internalParseHardDefines();
+#ifdef REDPANDA_PARSER_TEST
+    mPreprocessedForTest.clear();
+    mTokenizerTokensForTest.clear();
+#endif
+}
+
+void CppParser::removeStatementsInFile(const QString &fileName)
+{
+    if (fileName.isEmpty())
+        return;
+    StatementList statements = mStatementList->statements();
+    for (const PStatement &statement : statements) {
+        if (!mStatementList->isInFile(statement, fileName))
+            continue;
+        bool definitionMatches = statementHasDefinition(statement)
+                && (statement->definition.fileName == fileName
+                    || statement->definition.boundaryAncestor == fileName);
+        for (const StatementOccurrence &occurrence : statement->declarations) {
+            QString owner = occurrence.boundaryAncestor.isEmpty()
+                    ? occurrence.fileName : occurrence.boundaryAncestor;
+            if (occurrence.fileName != fileName && owner != fileName)
+                continue;
+            PParsedFileInfo fileInfo = mPreprocessor->findFileInfo(occurrence.fileName);
+            if (fileInfo)
+                fileInfo->removeStatement(statement);
+        }
+        if (statement->kind == StatementKind::Namespace) {
+            mStatementList->removeNamespaceDeclarations(statement, fileName);
+            if (statement->declarations.isEmpty())
+                mStatementList->deleteStatement(statement);
+            continue;
+        }
+
+        if (definitionMatches) {
+            PParsedFileInfo definitionInfo = mPreprocessor->findFileInfo(
+                        statement->definition.fileName);
+            if (definitionInfo)
+                definitionInfo->removeStatement(statement);
+            statement->definition = StatementOccurrence{};
+            setStatementHasDefinition(statement, false);
+        }
+        mStatementList->removeDeclarations(statement, fileName);
+        if (statement->declarations.isEmpty() && !statementHasDefinition(statement))
+            mStatementList->deleteStatement(statement);
+    }
+}
+
+void CppParser::invalidateSingleFile(const QString &fileName)
+{
+    removeStatementsInFile(fileName);
+    mPreprocessor->removeFileInfo(fileName);
+    mPreprocessor->removeReplayRecord(fileName);
+}
+
+void CppParser::internalInvalidateFiles(const QSet<QString> &files)
+{
+    for (const QString &file : files)
+        invalidateSingleFile(file);
+}
+
+QSet<QString> CppParser::outsideBoundaryFiles(const QString &fileName) const
+{
+    QSet<QString> result;
+    if (fileName.isEmpty())
+        return result;
+    QSet<QString> files{fileName};
+    PParsedFileInfo info = mPreprocessor->findFileInfo(fileName);
+    if (info)
+        files += info->includes();
+    for (const QString &file : files) {
+        if (mProjectFiles.contains(file) || !::isSystemHeaderFile(file, mPreprocessor->includePaths()))
+            result.insert(file);
+    }
+    return result;
+}
+
+void CppParser::invalidateOutsideBoundaryFiles(const QString &fileName)
+{
+    internalInvalidateFiles(outsideBoundaryFiles(fileName));
+}
+
+void CppParser::invalidateFileAndDependents(const QString &fileName)
+{
+    if (!mEnabled)
+        return;
+    {
+        QMutexLocker locker(&mMutex);
+        if (mParsing || mLockCount > 0)
+            return;
+        updateSerialId();
+        mParsing = true;
+    }
+    internalInvalidateFiles(mPreprocessor->calculateAffectedFiles(fileName));
+    {
+        QMutexLocker locker(&mMutex);
+        mParsing = false;
+    }
+}
+
+void CppParser::invalidateFile(const QString &fileName)
+{
+    if (!mEnabled)
+        return;
+    {
+        QMutexLocker locker(&mMutex);
+        if (mParsing || mLockCount > 0)
+            return;
+        updateSerialId();
+        mParsing = true;
+    }
+    invalidateOutsideBoundaryFiles(fileName);
+    {
+        QMutexLocker locker(&mMutex);
+        mParsing = false;
+    }
+}
+
+bool CppParser::parseFile(const QString &fileName, const QString &contextFilename, bool updateView)
+{
+    if (!mEnabled || sApplicationExiting.load())
+        return false;
+    Session session;
+    {
+        {
+            QMutexLocker locker(&mMutex);
+            if (mParsing) {
+                mLastParseFileCommand = std::make_unique<ParseFileCommand>();
+                mLastParseFileCommand->fileName = fileName;
+                mLastParseFileCommand->contextFilename = contextFilename;
+                mLastParseFileCommand->updateView = updateView;
+                return false;
+            }
+            if (mLockCount > 0)
+                return false;
+            mStopParsing.store(false);
+            mParsing = true;
+            updateSerialId();
+        }
+        if (updateView)
+            emit onBusy();
+        emit parseStarted();
+    }
+    auto action = finally([&, this] {
+        if (mStopParsing.load() && !sApplicationExiting.load())
+            clearAnalysisResults();
+        QMutexLocker locker(&mMutex);
+        mParsing = false;
+        emit parseFinished(session.filesScannedCount, updateView ? 1 : 0);
+    });
+    auto analysisResultValid = [this](const QString &fileToCheck) {
+        if (fileToCheck.isEmpty())
+            return true;
+        PParsedFileInfo info = mPreprocessor->findFileInfo(fileToCheck);
+        if (!info)
+            return false;
+        for (const QString &includedFile : info->includes()) {
+            if (!mPreprocessor->findFileInfo(includedFile))
+                return false;
+        }
+        return !mPreprocessor->hasChangedFiles(info->fileName(), info->includes());
+    };
+    if (mActiveFileName == fileName && mActiveContextFilename == contextFilename
+            && analysisResultValid(fileName) && analysisResultValid(contextFilename))
+        return false;
+
+    invalidateOutsideBoundaryFiles(fileName);
+    invalidateOutsideBoundaryFiles(contextFilename);
+    session.filesToScanCount = 2;
+    ++session.filesScannedCount;
+    emit progress(fileName, session.filesToScanCount, session.filesScannedCount);
+    internalParse(contextFilename);
+    if (!shouldStopParsing() && fileName != contextFilename
+            && !mPreprocessor->includesFile(contextFilename, fileName))
+        internalParse(fileName);
+    if (!shouldStopParsing()) {
+        mActiveFileName = fileName;
+        mActiveContextFilename = contextFilename;
+    }
+    return true;
+}
+
+CppParser::PParseFileCommand CppParser::retrievePendingParseFileCommand()
+{
+    QMutexLocker locker(&mMutex);
+    return std::move(mLastParseFileCommand);
+}
+
+
+QList<PStatement> CppParser::getListOfFunctions(const QString &fileName,
+                                                const QString &phrase, int line) const
+{
+    QMutexLocker locker(&mMutex);
+    QList<PStatement> result;
+    if (mParsing || phrase.isEmpty())
+        return result;
+    PStatement function = doFindStatementOf(fileName, phrase, line);
+    if (!function)
+        return result;
+
+    QList<PStatement> scopes;
+    PStatement parent = function->parentScope.lock();
+    scopes.append(parent);
+
+    QSet<const AbstractStatement *> seen;
+    for (const PStatement &scope : scopes) {
+        const auto candidates = mStatementList->childrenStatements(scope).values(function->command);
+        for (const std::weak_ptr<AbstractStatement> &weak : candidates) {
+            PStatement candidate = weak.lock();
+            if (candidate && candidate->kind == StatementKind::InlineAlias)
+                candidate = std::dynamic_pointer_cast<InlineAliasStatement>(candidate)->target.lock();
+            if (!candidate || seen.contains(candidate.get()))
+                continue;
+            if (candidate->kind != StatementKind::Function
+                    && candidate->kind != StatementKind::Constructor
+                    && candidate->kind != StatementKind::Destructor
+                    && candidate->kind != StatementKind::OverloadedOperator
+                    && candidate->kind != StatementKind::LiteralOperator) {
+                continue;
+            }
+            if (!visibleStatement(fileName, candidate))
+                continue;
+            seen.insert(candidate.get());
+            result.append(candidate);
+        }
+    }
+    return result;
+}
+
+QList<RankedFunctionCandidate> CppParser::matchFunctionOverloads(
+        const QList<PStatement> &candidates, const QVector<TypeInfo> &arguments,
+        int minimumArgumentCount, const PTemplateBindingFrame &outerBindings) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return {};
+    CppTypeResolver resolver(*mStatementList, nullptr, evaluationOptions());
+    return resolver.rankFunctionCandidates(candidates, arguments, minimumArgumentCount,
+                                           nullptr, outerBindings);
+}
+
+PStatement CppParser::findScopeStatement(const QString &filename, int line) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return nullptr;
+    PParsedFileInfo info = mPreprocessor->findFileInfo(filename);
+    return info ? info->findScopeAtLine(line) : PStatement();
+}
+
+PParsedFileInfo CppParser::findFileInfo(const QString &filename) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return nullptr;
+    return mPreprocessor->findFileInfo(filename);
+}
+
+#ifdef REDPANDA_PARSER_TEST
+PReplayRecord CppParser::findReplayRecord(const QString &filename) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return nullptr;
+    return mPreprocessor->findReplayRecord(filename);
+}
+#endif
+
+PStatement CppParser::findFunctionAt(const QString &fileName, int line) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return nullptr;
+    PParsedFileInfo info = mPreprocessor->findFileInfo(fileName);
+    if (!info)
+        return {};
+    for (const std::weak_ptr<AbstractStatement> &weak : info->statements()) {
+        PStatement statement = weak.lock();
+        if (!statement || (statement->kind != StatementKind::Function
+                           && statement->kind != StatementKind::Constructor
+                           && statement->kind != StatementKind::Destructor))
+            continue;
+        StatementOccurrence declaration = statementDeclarationForNavigation(statement, fileName);
+        StatementOccurrence definition = statementDefinitionForNavigation(statement);
+        if ((declaration.range.isValid()
+             && declaration.range.start.line <= line
+             && line <= declaration.range.end.line)
+                || (definition.range.isValid()
+                    && definition.range.start.line <= line
+                    && line <= definition.range.end.line))
+            return statement;
+    }
+    return {};
+}
+
+PStatementList CppParser::findNamespace(const QString &name, bool includeInline) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return std::make_shared<StatementList>();
+    return doFindNamespace(name, includeInline);
+}
+
+PStatementList CppParser::doFindNamespace(const QString &name, bool includeInline) const
+{
+    Q_UNUSED(includeInline);
+    auto result = std::make_shared<StatementList>();
+    PStatement statement = CppTypeResolver(*mStatementList, nullptr,
+                        evaluationOptions()).findStatement(name);
+    if (statement && statement->kind == StatementKind::Namespace)
+        result->append(statement);
+    return result;
+}
+
+PStatement CppParser::findStatement(const QString &fullname) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return nullptr;
+    CppTypeResolver resolver(*mStatementList, nullptr,
+                             evaluationOptions());
+    return resolver.findStatement(fullname);
+}
+
+PStatement CppParser::findStatementOf(const QString &fileName, const QString &phrase, int line) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return nullptr;
+    return doFindStatementOf(fileName, phrase, line);
+}
+
+PStatement CppParser::doFindStatementOf(const QString &fileName, const QString &phrase, int line) const
+{
+    PParsedFileInfo info = mPreprocessor->findFileInfo(fileName);
+    PStatement scope = info ? info->findScopeAtLine(line) : PStatement();
+    QStringList parts;
+    CppTokenizer tokenizer;
+    tokenizer.tokenize({phrase});
+    for (const CppTokenizer::Token &token : tokenizer.tokens())
+        parts.append(token.text);
+    return doFindStatementOf(fileName, parts, scope);
+}
+
+PStatement CppParser::findStatementOf(const QString &fileName, const QString &phrase,
+                                      const PStatement &currentScope,
+                                      PStatement &parentScopeType) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return nullptr;
+    return doFindStatementOf(fileName, phrase, currentScope, parentScopeType);
+}
+
+PStatement CppParser::doFindStatementOf(const QString &fileName, const QString &phrase,
+                                        const PStatement &currentScope,
+                                        PStatement &parentScopeType) const
+{
+    CppTokenizer tokenizer;
+    tokenizer.tokenize({phrase});
+    QStringList expression;
+    for (const CppTokenizer::Token &token : tokenizer.tokens())
+        expression.append(token.text);
+    EvalResult result = doEvalExpression(fileName, expression, currentScope);
+    parentScopeType = result.type.declaration.lock();
+    PStatement statement = result.invocation.statement
+            && (!result.statement || result.statement == result.baseStatement)
+            ? result.invocation.statement : result.statement;
+    return visibleStatement(fileName, statement ? statement : parentScopeType);
+}
+
+PStatement CppParser::findStatementOf(const QString &fileName, const QStringList &expression,
+                                      const PStatement &currentScope) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return nullptr;
+    return doFindStatementOf(fileName, expression, currentScope);
+}
+
+PStatement CppParser::doFindStatementOf(const QString &fileName, const QStringList &expression,
+                                        const PStatement &currentScope) const
+{
+    QStringList copy = expression;
+    EvalResult result = doEvalExpression(fileName, copy, currentScope);
+    PStatement statement = result.invocation.statement
+            && (!result.statement || result.statement == result.baseStatement)
+            ? result.invocation.statement : result.statement;
+    return visibleStatement(fileName,
+                            statement ? statement : result.type.declaration.lock());
+}
+
+PStatement CppParser::findStatementOf(const QString &fileName, const QStringList &expression,
+                                      int line) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return nullptr;
+    return doFindStatementOf(fileName, expression, line);
+}
+
+PStatement CppParser::doFindStatementOf(const QString &fileName, const QStringList &expression,
+                                        int line) const
+{
+    PParsedFileInfo info = mPreprocessor->findFileInfo(fileName);
+    PStatement scope = info ? info->findScopeAtLine(line) : PStatement();
+    return doFindStatementOf(fileName, expression, scope);
+}
+
+PStatement CppParser::findAliasedStatement(const PStatement &statement) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return nullptr;
+    if (!statement)
+        return {};
+    if (statement->kind == StatementKind::InlineAlias)
+        return std::dynamic_pointer_cast<InlineAliasStatement>(statement)->target.lock();
+    if (statement->kind != StatementKind::Alias && statement->kind != StatementKind::Typedef)
+        return statement;
+    CppTypeResolver resolver(*mStatementList, nullptr,
+                             evaluationOptions());
+    if (!std::dynamic_pointer_cast<Statement>(statement)->value.isEmpty()) {
+        PStatement target = resolver.findStatement(std::dynamic_pointer_cast<Statement>(statement)->value, statement->parentScope.lock());
+        if (target)
+            return target;
+    }
+    return resolver.resolve(std::dynamic_pointer_cast<Statement>(statement)->typeInfo, {}, statement->parentScope.lock()).declaration.lock();
+}
+
+QStringList CppParser::getFunctionParameterNames(const PStatement &statement) const
+{
+    QStringList result;
+    if (!statement)
+        return result;
+    for (const ParameterInfo &parameter : std::dynamic_pointer_cast<Statement>(statement)->parameters) {
+        if (!parameter.name.isEmpty())
+            result.append(parameter.name);
+    }
+    return result;
+}
+
+QList<PStatement> CppParser::listTypeStatements(const QString &fileName, int line) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return {};
+    return doListStatements(fileName, line, {
+        StatementKind::Class, StatementKind::EnumType, StatementKind::EnumClassType,
+        StatementKind::Typedef, StatementKind::Alias
+    });
+}
+
+QList<PStatement> CppParser::listLiteralOperators(const QString &fileName, int line) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return {};
+    return doListStatements(fileName, line, {StatementKind::LiteralOperator});
+}
+
+QList<PStatement> CppParser::doListStatements(const QString &fileName, int line,
+                                              const QSet<StatementKind> &kinds) const
+{
+    QList<PStatement> result;
+    PParsedFileInfo info = mPreprocessor->findFileInfo(fileName);
+    if (!info)
+        return result;
+    for (const std::weak_ptr<AbstractStatement> &weak : info->statements()) {
+        PStatement statement = weak.lock();
+        if (!statement || !kinds.contains(statement->kind))
+            continue;
+        StatementOccurrence declaration = statementDeclarationForNavigation(statement, fileName);
+        if (line < 0 || (declaration.range.start.line <= line
+                         && line <= declaration.range.end.line))
+            result.append(statement);
+    }
+    return result;
+}
+
+EvalResult CppParser::evalExpression(const QString &fileName, QStringList &expression,
+                                     const PStatement &currentScope,
+                                     ExpressionEvalTrace *trace,
+                                     ExpressionEvaluationMode mode) const
+{
+    QMutexLocker locker(&mMutex);
+    if (trace)
+        trace->clear();
+    if (mParsing)
+        return {};
+    EvalResult result = doEvalExpression(fileName, expression, currentScope, trace, mode);
+    if (trace) {
+        for (ExpressionEvalTraceEntry &entry : *trace)
+            entry.statement = visibleStatement(fileName, entry.statement);
+    }
+    return result;
+}
+
+EvalResult CppParser::evalExpression(const QString &fileName,
+                                     const CppTokenizer::TokenList &expression,
+                                     const PStatement &currentScope,
+                                     ExpressionEvalTrace *trace,
+                                     ExpressionEvaluationMode mode) const
+{
+    QMutexLocker locker(&mMutex);
+    if (trace)
+        trace->clear();
+    if (mParsing)
+        return {};
+    CppTokenizer tokenizer;
+    tokenizer.setTokens(expression);
+    EvalResult result = doEvalExpression(fileName, tokenizer, currentScope, trace, mode);
+    if (trace) {
+        for (ExpressionEvalTraceEntry &entry : *trace)
+            entry.statement = visibleStatement(fileName, entry.statement);
+    }
+    return result;
+}
+
+bool CppParser::evalArgumentList(
+        const QString &fileName, const QString &argumentListText,
+        const PStatement &currentScope, QVector<TypeInfo> &arguments) const
+{
+    QMutexLocker locker(&mMutex);
+    arguments.clear();
+    if (mParsing)
+        return false;
+    CppTokenizer tokenizer;
+    tokenizer.tokenize(argumentListText.split('\n'));
+    CppTypeResolver::EvaluationContext evaluation;
+    PParsedFileInfo info = mPreprocessor->findFileInfo(fileName);
+    CppTypeResolver resolver(*mStatementList, &evaluation, evaluationOptions(), info.get());
+    TypeOperationRegistry operations(resolver);
+    CppExpressionEvaluator evaluator(*mStatementList, resolver, operations);
+    return evaluator.evaluateArgumentList(tokenizer, currentScope, arguments, &evaluation);
+}
+
+EvalResult CppParser::doEvalExpression(const QString &fileName, QStringList &expression,
+                                       const PStatement &currentScope,
+                                       ExpressionEvalTrace *trace,
+                                       ExpressionEvaluationMode mode) const
+{
+    CppTokenizer tokenizer;
+    tokenizer.tokenize({expression.join(' ')});
+    return doEvalExpression(fileName, tokenizer, currentScope, trace, mode);
+}
+
+EvalResult CppParser::doEvalExpression(const QString &fileName, const CppTokenizer &tokenizer,
+                                       const PStatement &currentScope,
+                                       ExpressionEvalTrace *trace,
+                                       ExpressionEvaluationMode mode) const
+{
+    const bool profile = qEnvironmentVariableIsSet("REDPANDA_PARSER_PROFILE");
+    QElapsedTimer timer;
+    QString expressionText;
+    if (profile) {
+        timer.start();
+        for (const CppTokenizer::Token &token : tokenizer.tokens())
+            expressionText += token.text + ' ';
+    }
+    CppTypeResolver::EvaluationContext evaluation;
+    evaluation.allowModelChanges = mParsing;
+    evaluation.expressionMode = mode;
+    PParsedFileInfo info = mPreprocessor->findFileInfo(fileName);
+    CppTypeResolver resolver(*mStatementList, &evaluation, evaluationOptions(), info.get());
+    TypeOperationRegistry operations(resolver);
+    CppExpressionEvaluator evaluator(*mStatementList, resolver, operations);
+    EvalResult result = evaluator.evaluate(tokenizer, currentScope, &evaluation, trace);
+    if (profile)
+        qWarning() << "EVAL_PROFILE" << timer.nsecsElapsed() / 1000000.0 << expressionText;
+    return result;
+}
+
+PStatement CppParser::findTypeDefinitionOf(const QString &fileName, const QString &typeName,
+                                           const PStatement &currentClass) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return nullptr;
+    PParsedFileInfo info = mPreprocessor->findFileInfo(fileName);
+    CppTypeResolver resolver(*mStatementList, nullptr, evaluationOptions(), info.get());
+    return resolver.resolve(parseTypeInfo(typeName), {}, currentClass).declaration.lock();
+}
+
+PStatement CppParser::findTypeDef(const PStatement &statement, const QString &fileName) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return nullptr;
+    if (!statement)
+        return {};
+    PParsedFileInfo info = mPreprocessor->findFileInfo(fileName);
+    CppTypeResolver resolver(*mStatementList, nullptr, evaluationOptions(), info.get());
+    return resolver.resolve(std::dynamic_pointer_cast<Statement>(statement)->typeInfo, {}, statement->parentScope.lock()).declaration.lock();
+}
+
+bool CppParser::freeze()
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return false;
+    ++mLockCount;
+    return true;
+}
+
+bool CppParser::freeze(const QString &serialId)
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing || mSerialId != serialId)
+        return false;
+    ++mLockCount;
+    return true;
+}
+
+QStringList CppParser::getFileDirectIncludes(const QString &filename) const
+{
+    QMutexLocker locker(&mMutex);
+    PParsedFileInfo info = mPreprocessor->findFileInfo(filename);
+    return info ? info->directIncludes() : QStringList();
+}
+
+QSet<QString> CppParser::getIncludedFiles(const QString &filename) const
+{
+    QMutexLocker locker(&mMutex);
+    PParsedFileInfo info = mPreprocessor->findFileInfo(filename);
+    return info ? info->includes() : QSet<QString>();
+}
+
+QSet<QString> CppParser::getFileUsings(const QString &filename) const
+{
+    QMutexLocker locker(&mMutex);
+    PParsedFileInfo info = mPreprocessor->findFileInfo(filename);
+    return info ? info->usings() : QSet<QString>();
+}
+
+QString CppParser::getHeaderFileName(const QString &relativeTo, const QString &headerName,
+                                     bool fromNext) const
+{
+    QMutexLocker locker(&mMutex);
+    QStringList includes = mPreprocessor->includePathList();
+    if (fromNext) {
+        QString currentDir = extractFileDir(relativeTo);
+        int index = includes.indexOf(currentDir);
+        if (index >= 0)
+            includes = includes.mid(index + 1);
+    }
+    return ::getHeaderFilename(relativeTo, headerName, includes);
+}
+
+bool CppParser::isLineVisible(const QString &fileName, int line) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return true;
+    PParsedFileInfo info = mPreprocessor->findFileInfo(fileName);
+    return !info || info->isLineVisible(line);
+}
+
+bool CppParser::isIncludeLine(const QString &line) const
+{
+    QString trimmed = line.trimmed();
+    return trimmed.startsWith('#') && trimmed.mid(1).trimmed().startsWith("include");
+}
+
+bool CppParser::isIncludeNextLine(const QString &line) const
+{
+    QString trimmed = line.trimmed();
+    return trimmed.startsWith('#') && trimmed.mid(1).trimmed().startsWith("include_next");
+}
+
+bool CppParser::isProjectHeaderFile(const QString &fileName) const
+{
+    return isHFile(fileName) && mProjectFiles.contains(fileName);
+}
+
+bool CppParser::isSystemHeaderFile(const QString &fileName) const
+{
+    QMutexLocker locker(&mMutex);
+    return ::isSystemHeaderFile(fileName, mPreprocessor->includePaths());
+}
+
+void CppParser::parseHardDefines()
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return;
+    internalParseHardDefines();
+}
+
+void CppParser::internalParseHardDefines()
+{
+    for (const PDefine &define : mPreprocessor->hardDefines()) {
+        auto statement = StatementFactory::createPreprocessor(PStatement(), define->name, define->name);
+        std::dynamic_pointer_cast<Statement>(statement)->args = define->args;
+        std::dynamic_pointer_cast<Statement>(statement)->value = define->value;
+        setStatementHasDefinition(statement, true);
+        mStatementList->add(statement);
+    }
+}
+
+CppCompilerType CppParser::compilerType() const
+{
+    return mPreprocessor->compilerType();
+}
+
+CppEvaluationOptions CppParser::evaluationOptions() const
+{
+    return {mPreprocessor->compilerType(), mPreprocessor->cppVersion()};
+}
+
+bool CppParser::parsing() const
+{
+    QMutexLocker locker(&mMutex);
+    return mParsing;
+}
+
+int CppParser::cppVersion() const
+{
+    QMutexLocker locker(&mMutex);
+    return mPreprocessor->cppVersion();
+}
+
+void CppParser::resetForReuse()
+{
+    stopParsing();
+    while (true) {
+        {
+            QMutexLocker locker(&mMutex);
+            if (!mParsing && mLockCount == 0) {
+                mParsing = true;
+                break;
+            }
+            stopParsing();
+        }
+        QThread::msleep(50);
+        QCoreApplication *app = QApplication::instance();
+        if (app)
+            app->processEvents();
+    }
+    auto action = finally([this] {
+        QMutexLocker locker(&mMutex);
+        mParsing = false;
+        mStopParsing = false;
+    });
+    emit onBusy();
+    mUniqId = 0;
+    mIsSystemHeader = false;
+    mStatementList->clear();
+    mProjectFiles.clear();
+    mActiveFileName.clear();
+    mActiveContextFilename.clear();
+    mPreprocessor->resetForReuse();
+}
+
+void CppParser::unFreeze()
+{
+    QMutexLocker locker(&mMutex);
+    if (mLockCount > 0)
+        --mLockCount;
+}
+
+bool CppParser::hasReplayRecord(const QString &fileName) const
+{
+    QMutexLocker locker(&mMutex);
+    return !mParsing && mPreprocessor->hasReplayRecord(fileName);
+}
+
+bool CppParser::isFileParsedInContext(const QString &fileName, const QString &contextFileName) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing || contextFileName.isEmpty())
+        return false;
+    PParsedFileInfo contextInfo = mPreprocessor->findFileInfo(contextFileName);
+    if (!contextInfo)
+        return true;
+    return fileName == contextFileName
+            || contextInfo->includes().contains(fileName);
+}
+
+
+QString CppParser::getScopePrefix(const PStatement &statement) const
+{
+    switch (statement->accessibility) {
+    case StatementAccessibility::Public:
+        return "public";
+    case StatementAccessibility::Private:
+        return "private";
+    case StatementAccessibility::Protected:
+        return "protected";
+    default:
+        return "";
+    }
+}
+
+QString CppParser::prettyPrintStatement(const PStatement &statement, const QString &filename,
+                                        int line) const
+{
+    if (!statement)
+        return {};
+    QString result;
+    switch (statement->kind) {
+    case StatementKind::Preprocessor:
+        if (statement->command == "__FILE__")
+            result = '"' + filename + '"';
+        else if (statement->command == "__LINE__")
+            result = QString("\"%1\"").arg(line);
+        else if (statement->command == "__DATE__")
+            result = QString("\"%1\"").arg(QDate::currentDate().toString(Qt::ISODate));
+        else if (statement->command == "__TIME__")
+            result = QString("\"%1\"").arg(QTime::currentTime().toString(Qt::ISODate));
+        else {
+            result = "#define";
+            if (!statement->command.isEmpty())
+                result += ' ' + statement->command;
+            if (!std::dynamic_pointer_cast<Statement>(statement)->args.isEmpty())
+                result += ' ' + std::dynamic_pointer_cast<Statement>(statement)->args;
+            if (!std::dynamic_pointer_cast<Statement>(statement)->value.isEmpty())
+                result += ' ' + std::dynamic_pointer_cast<Statement>(statement)->value;
+        }
+        break;
+    case StatementKind::EnumClassType:
+        result = "enum class " + statement->command;
+        break;
+    case StatementKind::EnumType:
+        result = "enum " + statement->command;
+        break;
+    case StatementKind::Enum:
+        if (!statementType(statement).isEmpty())
+            result = statementType(statement) + "::";
+        result += statement->command;
+        if (!std::dynamic_pointer_cast<Statement>(statement)->value.isEmpty())
+            result += "(" + std::dynamic_pointer_cast<Statement>(statement)->value + ")";
+        break;
+    case StatementKind::Typedef:
+        result = "typedef " + statementType(statement) + " " + statement->command;
+        if (!std::dynamic_pointer_cast<Statement>(statement)->args.isEmpty())
+            result += " " + std::dynamic_pointer_cast<Statement>(statement)->args;
+        break;
+    case StatementKind::Alias:
+        result = "using " + statement->fullName + " = " + statementType(statement);
+        break;
+    case StatementKind::InlineAlias:
+        result = statement->command;
+        break;
+    case StatementKind::Function:
+    case StatementKind::Variable:
+    case StatementKind::LocalVariable:
+    case StatementKind::Parameter:
+    case StatementKind::Class:
+        if (statement->scope != StatementScope::Local)
+            result = getScopePrefix(statement) + ' ';
+        result += statementType(statement) + ' ';
+        if (statement->kind == StatementKind::Variable && std::dynamic_pointer_cast<Statement>(statement)->args.startsWith("("))
+            result += "(*" + statement->fullName + ")";
+        else
+            result += statement->fullName;
+        if (statement->kind == StatementKind::Function)
+            result += statementDisplayArgs(statement);
+        else
+            result += std::dynamic_pointer_cast<Statement>(statement)->args;
+        if ((statement->kind == StatementKind::Variable
+             || statement->kind == StatementKind::LocalVariable)
+                && !std::dynamic_pointer_cast<Statement>(statement)->value.isEmpty())
+            result += " = " + std::dynamic_pointer_cast<Statement>(statement)->value;
+        break;
+    case StatementKind::OverloadedOperator:
+        if (statement->scope != StatementScope::Local)
+            result = getScopePrefix(statement) + ' ';
+        result += statementType(statement) + " operator " + statement->fullName + statementDisplayArgs(statement);
+        break;
+    case StatementKind::LiteralOperator:
+        if (statement->scope != StatementScope::Local)
+            result = getScopePrefix(statement) + ' ';
+        result += statementType(statement) + " operator \"\"" + statement->fullName + statementDisplayArgs(statement);
+        break;
+    case StatementKind::Namespace:
+        result = statement->fullName;
+        break;
+    case StatementKind::Constructor:
+        result = getScopePrefix(statement) + QObject::tr("constructor") + ' '
+                + statementType(statement) + ' ' + statement->fullName + statementDisplayArgs(statement);
+        break;
+    case StatementKind::Destructor:
+        result = getScopePrefix(statement) + QObject::tr("destructor") + ' '
+                + statementType(statement) + ' ' + statement->fullName + statementDisplayArgs(statement);
+        break;
+    default:
+        break;
+    }
+    return result;
+}
+
+namespace {
+QString displayStatementName(const PStatement &statement, bool stripTemplateArguments)
+{
+    QStringList parts;
+    for (PStatement current = statement; current; current = current->parentScope.lock()) {
+        if (current->kind == StatementKind::Namespace
+                && std::dynamic_pointer_cast<NamespaceStatement>(current)
+                           ->declSpecifierProperties.testFlag(DeclSpecifierProperty::Inline)) {
+            continue;
+        }
+        QString part = current->command;
+        if (stripTemplateArguments && !part.startsWith("operator")) {
+            int templateStart = part.indexOf('<');
+            if (templateStart >= 0)
+                part.truncate(templateStart);
+        }
+        if (!part.isEmpty())
+            parts.prepend(part);
+    }
+    return parts.join("::");
+}
+
+bool directTemplateParameterAlias(const PStatement &alias)
+{
+    auto aliasStatement = std::dynamic_pointer_cast<Statement>(alias);
+    if (!aliasStatement)
+        return false;
+    for (PStatement scope = alias->parentScope.lock(); scope; scope = scope->parentScope.lock()) {
+        auto normal = std::dynamic_pointer_cast<Statement>(scope);
+        if (!normal)
+            continue;
+        for (const TemplateParameterInfo &parameter : normal->templateParameters) {
+            if (aliasStatement->typeInfo.qualifiedName == parameter.name)
+                return true;
+        }
+    }
+    return false;
+}
+
+bool preserveAliasForDisplay(const PStatement &alias, const TypeInfo &resolved)
+{
+    if (alias->kind == StatementKind::Alias)
+        return alias->accessibility != StatementAccessibility::Private;
+    if (alias->kind != StatementKind::Typedef
+            || alias->accessibility == StatementAccessibility::Private
+            || directTemplateParameterAlias(alias)) {
+        return false;
+    }
+    return !resolved.derivations.isEmpty()
+            || (arithmeticCategory(resolved) == ArithmeticCategory::None
+                && resolved.qualifiedName != "void"
+                && resolved.qualifiedName != "std::nullptr_t");
+}
+
+TypeInfo displayResolvedType(TypeInfo type, const PStatement &classScope)
+{
+    PStatement alias = type.aliasDeclaration.lock();
+    if (alias && preserveAliasForDisplay(alias, type)) {
+        type.declaration = alias;
+        type.qualifiedName = displayStatementName(alias, false);
+        auto normal = std::dynamic_pointer_cast<Statement>(alias);
+        if (normal && normal->templateParameters.isEmpty())
+            type.templateArguments.clear();
+    } else {
+        type.aliasDeclaration.reset();
+        PStatement declaration = type.declaration.lock();
+        if (declaration) {
+            type.qualifiedName = displayStatementName(
+                        declaration, !type.templateArguments.isEmpty());
+        }
+    }
+    PStatement declaration = type.declaration.lock();
+    if (declaration && classScope && classScope->kind == StatementKind::Class
+            && (declaration == classScope || declaration->parentScope.lock() == classScope)) {
+        type.qualifiedName = declaration->command;
+        if (!type.templateArguments.isEmpty()) {
+            int templateStart = type.qualifiedName.indexOf('<');
+            if (templateStart >= 0)
+                type.qualifiedName.truncate(templateStart);
+        }
+    }
+    type.qualifiedNameText = type.qualifiedName;
+    for (TemplateArgument &argument : type.templateArguments) {
+        if (argument.kind == TemplateArgumentKind::Type && argument.type) {
+            argument.type = std::make_shared<TypeInfo>(
+                        displayResolvedType(*argument.type, classScope));
+        }
+    }
+    for (TypeDerivation &derivation : type.derivations) {
+        if (derivation.kind != TypeDerivationKind::Function)
+            continue;
+        for (ParameterInfo &parameter : derivation.parameters) {
+            if (parameter.type) {
+                parameter.type = std::make_shared<TypeInfo>(
+                            displayResolvedType(*parameter.type, classScope));
+            }
+        }
+    }
+    return type;
+}
+
+PStatement aliasForDisplay(const TypeInfo &original, const PStatement &context,
+                           const CppTypeResolver &resolver)
+{
+    PStatement alias = original.aliasDeclaration.lock();
+    if (!alias)
+        alias = original.declaration.lock();
+    if (!alias || (alias->kind != StatementKind::Alias
+                   && alias->kind != StatementKind::Typedef)) {
+        alias = resolver.findStatement(original.qualifiedName, context);
+    }
+    if (alias && (alias->kind == StatementKind::Alias
+                  || alias->kind == StatementKind::Typedef)) {
+        return alias;
+    }
+    return {};
+}
+
+TypeInfo displayCallType(const TypeInfo &original, const TypeInfo &resolved,
+                         const PStatement &context, const CppTypeResolver &resolver)
+{
+    TypeInfo display = resolved;
+    PStatement alias = aliasForDisplay(original, context, resolver);
+    if (alias && (preserveAliasForDisplay(alias, resolved)
+                  || alias->accessibility == StatementAccessibility::Private)) {
+        display.aliasDeclaration = alias;
+    }
+    return displayResolvedType(display, context);
+}
+}
+
+CppParser::FunctionCallDisplay CppParser::functionCallDisplay(const EvalResult &result) const
+{
+    return functionCallDisplays({result}).value(0);
+}
+
+QVector<CppParser::FunctionCallDisplay> CppParser::functionCallDisplays(
+        const QVector<EvalResult> &results) const
+{
+    QMutexLocker locker(&mMutex);
+    QVector<FunctionCallDisplay> displays(results.size());
+    if (mParsing)
+        return displays;
+    CppTypeResolver resolver(*mStatementList, nullptr, evaluationOptions());
+    CppTypeResolver::EvaluationContext evaluation;
+    for (int i = 0; i < results.size(); ++i)
+        displays[i] = doFunctionCallDisplay(results[i], resolver, evaluation);
+    return displays;
+}
+
+CppParser::FunctionCallDisplay CppParser::doFunctionCallDisplay(
+        const EvalResult &result, const CppTypeResolver &resolver,
+        CppTypeResolver::EvaluationContext &evaluation) const
+{
+    FunctionCallDisplay display;
+    PStatement statement = result.invocation.statement;
+    if (!statement)
+        return display;
+    auto normal = std::dynamic_pointer_cast<Statement>(statement);
+    if (!normal)
+        return display;
+    display.name = statement->command;
+    display.fullName = displayStatementName(statement, true);
+    display.suffix = statementFunctionSuffix(statement);
+
+    for (const ParameterInfo &parameter : normal->parameters) {
+        ParameterInfo parameterDisplay = parameter;
+        if (parameter.type) {
+            TypeInfo resolved = resolver.resolveInContext(
+                        *parameter.type, result.invocation.bindings,
+                        statement->parentScope.lock(), &evaluation).type;
+            if (resolved.qualifiedName.isEmpty()) {
+                bool templateParameter = false;
+                for (const TemplateParameterInfo &candidate : normal->templateParameters)
+                    templateParameter |= candidate.name == parameter.type->qualifiedName;
+                if (!templateParameter)
+                    return {};
+                parameterDisplay.type = std::make_shared<TypeInfo>(*parameter.type);
+            } else {
+                parameterDisplay.type = std::make_shared<TypeInfo>(displayCallType(
+                        *parameter.type, resolved, statement->parentScope.lock(), resolver));
+            }
+        }
+        QString text = parameterDisplay.toString();
+        if (!parameter.defaultArgumentText.isEmpty())
+            text += " = " + parameter.defaultArgumentText;
+        display.parameters.append(text);
+    }
+    if (statement->properties.testFlag(StatementProperty::Variadic))
+        display.parameters.append("...");
+
+    if (statement->kind == StatementKind::Constructor
+            || statement->kind == StatementKind::Destructor) {
+        display.returnType = statementType(statement);
+        return display;
+    }
+    TypeInfo actualReturn = result.type;
+    if (actualReturn.qualifiedName.isEmpty()) {
+        actualReturn = resolver.resolveInContext(
+                    normal->typeInfo, result.invocation.bindings,
+                    statement->parentScope.lock(), &evaluation).type;
+    }
+    if (actualReturn.qualifiedName.isEmpty()) {
+        actualReturn = resolver.resolveConditionalResultForDisplay(
+                    normal->typeInfo, result.invocation.bindings,
+                    statement->parentScope.lock(), evaluation);
+    }
+    if (actualReturn.qualifiedName.isEmpty())
+        return {};
+    TypeInfo returnDisplay = displayCallType(
+                normal->typeInfo, actualReturn, statement->parentScope.lock(), resolver);
+    if (actualReturn.declaration.lock() == statement->parentScope.lock())
+        returnDisplay.templateArguments.clear();
+    display.returnType = returnDisplay.toString();
+    return display;
+}
+
+QString CppParser::prettyPrintCall(const EvalResult &result) const
+{
+    PStatement statement = result.invocation.statement;
+    if (!statement)
+        return {};
+    FunctionCallDisplay display = functionCallDisplay(result);
+    if (display.fullName.isEmpty())
+        return {};
+    auto normal = std::dynamic_pointer_cast<Statement>(statement);
+    QString arguments = '(' + display.parameters.join(", ") + ')' + display.suffix;
+    QString scope = getScopePrefix(statement);
+    if (!scope.isEmpty())
+        scope += ' ';
+    switch (statement->kind) {
+    case StatementKind::Function:
+    case StatementKind::OverloadedOperator: {
+        QString storage;
+        if (normal->declSpecifierProperties.testFlag(DeclSpecifierProperty::Static))
+            storage = "static ";
+        else if (normal->declSpecifierProperties.testFlag(DeclSpecifierProperty::Extern))
+            storage = "extern ";
+        return scope + storage + display.returnType + ' ' + display.fullName + arguments;
+    }
+    case StatementKind::LiteralOperator:
+        return scope + display.returnType + " operator \"\" " + display.fullName + arguments;
+    case StatementKind::Constructor:
+        return scope + QObject::tr("constructor") + ' ' + display.returnType + ' '
+                + display.fullName + arguments;
+    case StatementKind::Destructor:
+        return scope + QObject::tr("destructor") + ' ' + display.returnType + ' '
+                + display.fullName + arguments;
+    default:
+        return prettyPrintStatement(statement, QString(), -1);
+    }
+}
+
+PStatement CppParser::findStatementStartingFrom(const QString &fileName, const QString &phrase,
+                                                const PStatement &startScope) const
+{
+    Q_UNUSED(fileName);
+    CppTypeResolver resolver(*mStatementList, nullptr,
+                             evaluationOptions());
+    return resolver.findStatement(phrase, startScope);
+}
+
+QList<PStatement> CppParser::membersOfStatement(const PStatement &scopeStatement) const
+{
+    QMutexLocker locker(&mMutex);
+    QList<PStatement> result;
+    if (mParsing || (scopeStatement && scopeStatement->kind == StatementKind::InlineAlias))
+        return result;
+    for (const std::weak_ptr<AbstractStatement> &weak : mStatementList->childrenStatements(scopeStatement)) {
+        if (PStatement statement = weak.lock())
+            result.append(statement);
+    }
+    return result;
+}
+
+QList<PStatement> CppParser::doMembersOfStatement(const PStatement &scopeStatement) const
+{
+    if (scopeStatement && scopeStatement->kind == StatementKind::InlineAlias)
+        return {};
+    CppTypeResolver resolver(*mStatementList, nullptr,
+                             evaluationOptions());
+    return resolver.membersOf(scopeStatement);
+}
+
+QList<PStatement> CppParser::resolveMembersOfClass(const PStatement &classStatement,
+                                                   const PStatement &accessScope) const
+{
+    QMutexLocker locker(&mMutex);
+    if (mParsing)
+        return {};
+    CppTypeResolver resolver(*mStatementList, nullptr,
+                             evaluationOptions());
+    return resolver.resolveMembersOfClass(classStatement, accessScope);
+}
+
+PStatement CppParser::findMemberOfStatement(const QString &phrase,
+                                            const PStatement &scopeStatement) const
+{
+    for (const PStatement &statement : doMembersOfStatement(scopeStatement)) {
+        if (statement->command == phrase)
+            return statement;
+    }
+    return {};
+}
+
+QList<PStatement> CppParser::findMembersOfStatement(const QString &phrase,
+                                                    const PStatement &scopeStatement) const
+{
+    QList<PStatement> result;
+    for (const PStatement &statement : doMembersOfStatement(scopeStatement)) {
+        if (statement->command == phrase)
+            result.append(statement);
+    }
+    return result;
+}
+
+PStatement CppParser::findStatementInScope(const QString &name, const PStatement &scope) const
+{
+    PStatement current = scope;
+    while (current) {
+        if (PStatement result = findMemberOfStatement(name, current))
+            return result;
+        current = current->parentScope.lock();
+    }
+    const auto values = mStatementList->childrenStatements().values(name);
+    for (const std::weak_ptr<AbstractStatement> &weak : values) {
+        if (PStatement result = weak.lock())
+            return result;
+    }
+    return {};
+}
+
+PStatement CppParser::findStatementInNamespace(const QString &name,
+                                               const QString &namespaceName) const
+{
+    PStatementList list = doFindNamespace(namespaceName);
+    for (const PStatement &space : *list) {
+        if (PStatement result = findMemberOfStatement(name, space))
+            return result;
+    }
+    return {};
+}
+
+PStatement CppParser::visibleStatement(const QString &fileName,
+                                       const PStatement &statement) const
+{
+    if (!statement)
+        return {};
+    if (statementHasDefinition(statement) && statement->definition.fileName.isEmpty())
+        return statement;
+    PParsedFileInfo info = mPreprocessor->findFileInfo(fileName);
+    const QString contextFile = mActiveContextFilename.isEmpty()
+            ? mActiveFileName : mActiveContextFilename;
+    if (contextFile != fileName) {
+        PParsedFileInfo contextInfo = mPreprocessor->findFileInfo(contextFile);
+        if (contextInfo && contextInfo->including(fileName))
+            info = contextInfo;
+    }
+    if (!info)
+        return statement;
+    if (statement->declarations.contains(info->fileName()))
+        return statement;
+    for (const StatementOccurrence &occurrence : statement->declarations) {
+        if (occurrence.fileName == info->fileName() || info->including(occurrence.fileName))
+            return statement;
+    }
+    if (statementHasDefinition(statement)
+            && (statement->definition.fileName == info->fileName()
+                || info->including(statement->definition.fileName)))
+        return statement;
+    return {};
+}
+
+TypeInfo CppParser::parseTypeInfo(const QString &text) const
+{
+    if (text.trimmed().isEmpty())
+        return {};
+    CppTokenizer tokenizer;
+    tokenizer.tokenize({text + " __value;"});
+    CppTokenCursor cursor(tokenizer);
+    CppDeclarationParser parser(cursor);
+    DeclarationInfo declaration;
+    if (!parser.parseSimpleDeclaration(declaration) || declaration.declarators.isEmpty())
+        return {};
+    TypeInfo result = declaration.specifiers.type;
+    result.derivations += declaration.declarators.first().derivations;
+    return result;
+}
+
+PStatement CppParser::findMacro(const QString &phrase, const QString &fileName) const
+{
+    Q_UNUSED(fileName);
+    const auto values = mStatementList->childrenStatements().values(phrase);
+    for (const std::weak_ptr<AbstractStatement> &weak : values) {
+        PStatement statement = weak.lock();
+        if (statement && statement->kind == StatementKind::Preprocessor)
+            return statement;
+    }
+    return {};
+}
+
+bool CppParser::enabled() const
+{
+    return mEnabled;
+}
+
+void CppParser::setEnabled(bool newEnabled)
+{
+    if (mEnabled != newEnabled) {
+        mEnabled = newEnabled;
+        if (!mEnabled)
+            resetForReuse();
+    }
+}
+
+void CppParser::setOnGetFileStream(const GetFileStreamFunc &stream, const GetFileVersionFunc &version)
+{
+    mPreprocessor->setOnGetFileStream(stream, version);
+}
+
+const QSet<QString> &CppParser::includePaths()
+{
+    return mPreprocessor->includePaths();
+}
+
+const StatementModel &CppParser::statementList() const
+{
+    return *mStatementList;
+}
+
+ParserLanguage CppParser::language() const
+{
+    return mLanguage;
+}
+
+void CppParser::setLanguage(ParserLanguage newLanguage)
+{
+    mLanguage = newLanguage;
+}
+
+bool CppParser::sharedByFiles() const
+{
+    return mSharedByFiles;
+}
+
+void CppParser::setSharedByFiles(bool newSharedByFiles)
+{
+    mSharedByFiles = newSharedByFiles;
+}
+
+void CppParser::updateSerialId()
+{
+    mSerialId = QString("%1:%2").arg(mParserId).arg(++mSerialCount);
+}
+
+void CppParser::parseFileBlocking(PCppParser parser, const QString &fileName,
+                                  const QString &contextFilename, bool updateView)
+{
+    if (!parser || !parser->enabled())
+        return;
+    while (parser->parsing()) {
+        QThread::msleep(100);
+        QCoreApplication *app = QCoreApplication::instance();
+        if (app)
+            app->processEvents();
+    }
+    parser->parseFile(fileName, contextFilename, updateView);
+}
+
+void CppParser::parseFileNonBlocking(PCppParser parser, const QString &fileName,
+                                     const QString &contextFilename, bool updateView)
+{
+    if (!parser || !parser->enabled())
+        return;
+    CppFileParserThread *thread = new CppFileParserThread(
+                parser, fileName, contextFilename, updateView);
+    thread->start();
+}
+
+CppFileParserThread::CppFileParserThread(PCppParser parser, const QString &fileName,
+                                         const QString &contextFilename, bool updateView,
+                                         QObject *parent)
+    : QThread(parent), mParser(parser), mFileName(fileName),
+      mContextFilename(contextFilename), mUpdateView(updateView)
+{
+    connect(this, &QThread::finished, this, &QObject::deleteLater);
+}
+
+CppFileParserThread::~CppFileParserThread() = default;
+
+void CppFileParserThread::run()
+{
+    if (!mParser)
+        return;
+    if (mParser->parseFile(mFileName, mContextFilename, mUpdateView)) {
+        CppParser::PParseFileCommand command;
+        while ((command = mParser->retrievePendingParseFileCommand()) != nullptr) {
+            if (!mParser->parseFile(command->fileName, command->contextFilename,
+                                    command->updateView))
+                break;
+        }
+    }
+}

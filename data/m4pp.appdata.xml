@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.m4pp.studio</id>
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>GPL-2.0+</project_license>
+  <name>M4++</name>
+  <summary>Modern C/C++ Studio with 17 Built-In Themes, Deep Sapphire M4 Identity &amp; Live GDB Debugger</summary>
+  <description>
+    <p>
+      M4++ is a fast, native C and C++ Integrated Development Environment evolved from Dev-C++
+      with a deep sapphire-blue crystal visual identity, 17 built-in themes (including the signature
+      M4 theme and pure #000000 electric-blue High Contrast), Win32 DWM titlebar sync, live mutated
+      CPU register highlighting, customizable shortcuts, and an offline interactive HTML user guide.
+    </p>
+  </description>
+  <launchable type="desktop-id">M4++.desktop</launchable>
+  <categories>
+    <category>Development</category>
+    <category>IDE</category>
+  </categories>
+</component>

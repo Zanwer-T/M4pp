@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=M4++
+GenericName=C/C++ Integrated Development Environment
+Comment=Modern C/C++ Studio with 17 themes, M4 sapphire glass palette & GDB debugger
+Exec=m4pp %F
+Icon=m4pp
+Terminal=false
+Type=Application
+Categories=Development;IDE;
+MimeType=text/x-csrc;text/x-c++src;text/x-chdr;text/x-c++hdr;
+Keywords=C;C++;IDE;GCC;GDB;Compiler;M4++;
+StartupWMClass=M4++

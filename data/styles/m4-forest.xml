@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Forest -->
+<style-scheme id="m4-forest" name="Forest" version="1.0">
+  <style name="text" foreground="#e6f2e8" background="#141f18"/>
+  <style name="selection" foreground="#ffffff" background="#376246"/>
+  <style name="selection-unfocused" foreground="#e6f2e8" background="#3a5441"/>
+  <style name="cursor" foreground="#a8dea9"/>
+  <style name="line-numbers" foreground="#a7beac" background="#203027"/>
+  <style name="current-line" background="#1c2d23"/>
+  <style name="bracket-match" foreground="#ffffff" background="#376246" bold="true"/>
+  <style name="def:comment" foreground="#7c9a84" italic="true"/>
+  <style name="def:keyword" foreground="#a8dea9" bold="true"/>
+  <style name="def:type" foreground="#80cbc4"/>
+  <style name="def:decimal" foreground="#f5d76e"/>
+  <style name="def:base-n-integer" foreground="#f5d76e"/>
+  <style name="def:string" foreground="#c5e1a5"/>
+  <style name="def:preprocessor" foreground="#b2dfdb" bold="true"/>
+</style-scheme>

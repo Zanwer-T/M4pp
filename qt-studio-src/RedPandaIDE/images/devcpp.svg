@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Vibrant Royal-to-Electric Sapphire Blue Background -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e64f0"/>
+      <stop offset="45%" stop-color="#1445b5"/>
+      <stop offset="100%" stop-color="#091f56"/>
+    </linearGradient>
+
+    <!-- Soft Top-Left Electric Blue Glow -->
+    <radialGradient id="topGlow" cx="28%" cy="22%" r="68%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#2563eb" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#091f56" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Lower Electric Cyan Accent Glow -->
+    <radialGradient id="bottomGlow" cx="72%" cy="82%" r="55%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#091f56" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Crisp Luminous Blue Border -->
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#93c5fd"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+
+    <!-- High-Contrast Bright Metallic Gradient for M4 Carbine -->
+    <linearGradient id="m4Metal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#93c5fd"/>
+    </linearGradient>
+
+    <!-- Bright Electric Cyan Gradient for ++ -->
+    <linearGradient id="plusGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+
+    <!-- Drop Shadow for Maximum Visibility -->
+    <filter id="emblemShadow" x="-12%" y="-12%" width="128%" height="132%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#030d24" flood-opacity="0.72"/>
+    </filter>
+
+    <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="badgeClip">
+      <rect x="20" y="20" width="472" height="472" rx="108" ry="108"/>
+    </clipPath>
+  </defs>
+
+  <!-- Rounded Squircle Blue Programming Studio Badge -->
+  <g clip-path="url(#badgeClip)">
+    <rect x="20" y="20" width="472" height="472" rx="108" ry="108" fill="url(#bgGrad)"/>
+    <rect x="20" y="20" width="472" height="472" rx="108" ry="108" fill="url(#topGlow)"/>
+    <rect x="20" y="20" width="472" height="472" rx="108" ry="108" fill="url(#bottomGlow)"/>
+
+    <!-- IDE / Code Editor Top Bar Motif -->
+    <rect x="20" y="20" width="472" height="72" fill="#071840" fill-opacity="0.48"/>
+    <line x1="20" y1="92" x2="492" y2="92" stroke="#60a5fa" stroke-opacity="0.35" stroke-width="2.5"/>
+    <!-- Window / Editor Status Dots -->
+    <circle cx="96" cy="58" r="10" fill="#38bdf8"/>
+    <circle cx="128" cy="58" r="10" fill="#60a5fa" fill-opacity="0.82"/>
+    <circle cx="160" cy="58" r="10" fill="#93c5fd" fill-opacity="0.62"/>
+    <!-- Subtle IDE Tab Pill in Header -->
+    <rect x="206" y="44" width="164" height="28" rx="14" fill="#1d4ed8" fill-opacity="0.55" stroke="#60a5fa" stroke-opacity="0.45" stroke-width="2"/>
+    <rect x="224" y="54" width="76" height="8" rx="4" fill="#bae6fd" fill-opacity="0.65"/>
+    <rect x="310" y="54" width="42" height="8" rx="4" fill="#38bdf8" fill-opacity="0.72"/>
+
+    <!-- Subtle Programming Code Lines Backdrop -->
+    <g fill="#93c5fd" fill-opacity="0.16">
+      <rect x="64" y="114" width="72" height="8" rx="4"/>
+      <rect x="148" y="114" width="108" height="8" rx="4"/>
+      <rect x="366" y="114" width="80" height="8" rx="4"/>
+      <rect x="64" y="302" width="54" height="8" rx="4"/>
+      <rect x="130" y="302" width="110" height="8" rx="4"/>
+      <rect x="314" y="302" width="132" height="8" rx="4"/>
+      <rect x="84" y="454" width="96" height="8" rx="4"/>
+      <rect x="194" y="454" width="144" height="8" rx="4"/>
+      <rect x="352" y="454" width="74" height="8" rx="4"/>
+    </g>
+
+    <!-- Bold Programming Angle Code Brackets <  > Framing the Canvas -->
+    <g fill="none" stroke="#93c5fd" stroke-opacity="0.24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="92,162 46,214 92,266"/>
+      <polyline points="420,162 466,214 420,266"/>
+    </g>
+  </g>
+
+  <!-- Glossy Outer Blue Frame -->
+  <rect x="20" y="20" width="472" height="472" rx="108" ry="108"
+        fill="none" stroke="url(#borderGrad)" stroke-width="11"/>
+  <rect x="31" y="31" width="450" height="450" rx="98" ry="98"
+        fill="none" stroke="#e0f2fe" stroke-opacity="0.26" stroke-width="2.5"/>
+
+  <!-- ===============================================================
+       BOLD, HIGH-CONTRAST M4 CARBINE SILHOUETTE (SUPER VISIBLE)
+       =============================================================== -->
+  <g filter="url(#emblemShadow)">
+    <!-- Subtle dark outline backing for maximum contrast -->
+    <g fill="url(#m4Metal)" stroke="#07183c" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+
+      <!-- Telescoping M4 Buttstock -->
+      <path d="M 52,162
+               L 124,162
+               L 132,172
+               L 132,198
+               L 116,198
+               L 106,212
+               L 72,222
+               L 54,230
+               C 49,232 46,229 46,223
+               L 46,168
+               C 46,164 49,162 52,162 Z"/>
+
+      <!-- Buffer Tube -->
+      <rect x="128" y="169" width="46" height="19" rx="3"/>
+
+      <!-- Iconic M4 Carry Handle + Rear Sight (immediately identifies M4) -->
+      <path d="M 176,162
+               L 182,135
+               L 254,135
+               L 264,162
+               Z"/>
+
+      <!-- Upper & Lower Receiver Body -->
+      <path d="M 168,162
+               L 280,162
+               L 280,210
+               L 266,216
+               L 228,216
+               L 220,226
+               L 196,226
+               L 190,214
+               L 172,214
+               L 172,188
+               L 168,188 Z"/>
+
+      <!-- Swept M4 Pistol Grip -->
+      <path d="M 178,213
+               L 202,213
+               L 192,278
+               C 191,283 187,285 182,285
+               L 167,281
+               C 163,280 162,276 163,271
+               Z"/>
+
+      <!-- Trigger Guard Loop & Trigger -->
+      <path d="M 196,214 L 196,236 L 232,236 L 232,214 L 224,214 L 224,227 L 204,227 L 204,214 Z"/>
+      <path d="M 211,215 L 218,215 L 215,226 L 209,226 Z"/>
+
+      <!-- Curved 30-Round STANAG Magazine -->
+      <path d="M 232,215
+               L 265,215
+               L 272,262
+               L 283,286
+               C 284,290 282,293 278,294
+               L 252,298
+               C 248,299 245,297 244,293
+               L 234,264
+               Z"/>
+
+      <!-- Ribbed M4 Carbine Handguard -->
+      <path d="M 280,161
+               L 366,161
+               L 366,204
+               L 280,204 Z"/>
+
+      <!-- Iconic M4 A-Frame Triangle Front Sight Post -->
+      <path d="M 366,184
+               L 375,130
+               L 387,130
+               L 393,184 Z"/>
+
+      <!-- Barrel + M203 Step Cut -->
+      <rect x="390" y="170" width="46" height="14" rx="2"/>
+
+      <!-- Birdcage Flash Hider / Muzzle -->
+      <path d="M 436,165
+               L 462,165
+               C 465,165 466,167 466,170
+               L 466,184
+               C 466,187 465,189 462,189
+               L 436,189 Z"/>
+    </g>
+
+    <!-- Cutouts & Tactical Accent Details in Deep Sapphire / Electric Blue -->
+    <!-- Carry Handle Window Cutout -->
+    <path d="M 192,145 L 245,145 L 250,159 L 188,159 Z" fill="#123d9e" stroke="#07183c" stroke-width="2.5"/>
+    <!-- Front Sight A-Frame Triangle Cutout -->
+    <polygon points="377,154 384,154 386,170 374,170" fill="#123d9e"/>
+    <!-- Buttstock Sling Slot -->
+    <rect x="64" y="196" width="32" height="10" rx="5" fill="#123d9e"/>
+    <!-- Handguard Cooling / Quad-Rail Vent Slots -->
+    <g fill="#1d4ed8">
+      <rect x="291" y="170" width="14" height="7" rx="3"/>
+      <rect x="311" y="170" width="14" height="7" rx="3"/>
+      <rect x="331" y="170" width="14" height="7" rx="3"/>
+      <rect x="351" y="170" width="9"  height="7" rx="3"/>
+      <rect x="291" y="187" width="14" height="7" rx="3"/>
+      <rect x="311" y="187" width="14" height="7" rx="3"/>
+      <rect x="331" y="187" width="14" height="7" rx="3"/>
+      <rect x="351" y="187" width="9"  height="7" rx="3"/>
+    </g>
+    <!-- Receiver Ejection Port & Magazine Rib -->
+    <rect x="218" y="172" width="34" height="10" rx="3" fill="#1e40af"/>
+    <line x1="250" y1="226" x2="262" y2="286" stroke="#1e40af" stroke-width="4" stroke-linecap="round"/>
+    <!-- Flash Hider Slots -->
+    <rect x="444" y="172" width="14" height="4" rx="2" fill="#123d9e"/>
+    <rect x="444" y="179" width="14" height="4" rx="2" fill="#123d9e"/>
+  </g>
+
+  <!-- ===============================================================
+       CRISP BOLD GEOMETRIC "M4++" EMBLEM BELOW THE RIFLE (CENTERED)
+       =============================================================== -->
+  <g filter="url(#emblemShadow)" transform="translate(-13, 0)">
+    <!-- "M" -->
+    <path d="M 88,430 L 88,334 L 112,334 L 136,384 L 160,334 L 184,334 L 184,430 L 161,430 L 161,374 L 142,414 L 130,414 L 111,374 L 111,430 Z"
+          fill="#ffffff" stroke="#07183c" stroke-width="5" stroke-linejoin="round"/>
+
+    <!-- "4" -->
+    <path d="M 244,430 L 244,408 L 198,408 L 198,389 L 241,334 L 266,334 L 266,388 L 281,388 L 281,408 L 266,408 L 266,430 Z
+             M 244,388 L 244,361 L 222,388 Z"
+          fill="#e0f2fe" fill-rule="evenodd" stroke="#07183c" stroke-width="5" stroke-linejoin="round"/>
+
+    <!-- First "+" (Electric Sky Blue with Glow) -->
+    <g filter="url(#cyanGlow)">
+      <path d="M 322,344 L 342,344 L 342,372 L 370,372 L 370,392 L 342,392 L 342,420 L 322,420 L 322,392 L 294,392 L 294,372 L 322,372 Z"
+            fill="url(#plusGrad)" stroke="#07183c" stroke-width="4.5" stroke-linejoin="round"/>
+
+      <!-- Second "+" -->
+      <path d="M 402,344 L 422,344 L 422,372 L 450,372 L 450,392 L 422,392 L 422,420 L 402,420 L 402,392 L 374,392 L 374,372 L 402,372 Z"
+            fill="url(#plusGrad)" stroke="#07183c" stroke-width="4.5" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

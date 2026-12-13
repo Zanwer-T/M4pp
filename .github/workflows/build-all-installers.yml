@@ -1,0 +1,61 @@
+name: Build Cross-Platform M4++ Installers (Windows, Linux & macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  verify-assets-and-wizards:
+    name: Verify Assets, Themes, Guide & Cross-Platform Wizards
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify WPF Setup & Uninstaller Compilation (x64)
+        shell: pwsh
+        run: |
+          $Csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          $Wpf = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF'
+          $Refs = @(
+            '/r:System.dll', '/r:System.Core.dll', '/r:System.Xaml.dll',
+            '/r:System.Windows.Forms.dll', "/r:$Wpf\WindowsBase.dll",
+            "/r:$Wpf\PresentationCore.dll", "/r:$Wpf\PresentationFramework.dll"
+          )
+          New-Item -ItemType Directory -Force -Path build/ci-check | Out-Null
+          & $Csc /nologo /target:winexe /platform:x64 /optimize+ "/win32icon:pixmaps\m4pp.ico" "/resource:pixmaps\m4pp.png,M4PP.Logo.png" "/resource:pixmaps\m4pp.ico,M4PP.AppIcon.ico" @Refs /out:build/ci-check/Uninstall-M4++.exe installer/Uninstaller.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $Csc /nologo /target:winexe /platform:x64 /optimize+ "/win32icon:pixmaps\m4pp.ico" "/resource:LICENSE,M4PP.COPYING" "/resource:pixmaps\m4pp.png,M4PP.Logo.png" "/resource:pixmaps\m4pp.ico,M4PP.AppIcon.ico" @Refs /out:build/ci-check/SetupCheck.exe installer/Setup.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build Offline User Guide & Cross-Platform Installers (.run & .command)
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\build-userguide.ps1
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\build-cross-installers.ps1
+      - name: Upload Cross-Platform Wizards
+        uses: actions/upload-artifact@v4
+        with:
+          name: M4++-Cross-Platform-Wizards
+          path: |
+            dist/M4++-Linux-Installer.run
+            dist/M4++-macOS-Installer.command
+
+  build-linux-packages:
+    name: Linux (.deb & .rpm)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev rpm python3
+      - name: Validate Linux Wizard Syntax
+        run: python3 -m py_compile installer/linux/linux_wizard.py installer/pack_cross_installers.py
+
+  build-macos-packages:
+    name: macOS (.app / .pkg / .dmg validation)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate macOS Wizard Syntax
+        run: python3 -m py_compile installer/macos/macos_wizard.py

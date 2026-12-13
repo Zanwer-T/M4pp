@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Amber Terminal -->
+<style-scheme id="m4-amber" name="Amber Terminal" version="1.0">
+  <style name="text" foreground="#ffe1a0" background="#19160f"/>
+  <style name="selection" foreground="#fff4d6" background="#674518"/>
+  <style name="selection-unfocused" foreground="#ffe1a0" background="#553815"/>
+  <style name="cursor" foreground="#ffd176"/>
+  <style name="line-numbers" foreground="#d0ad72" background="#2c2110"/>
+  <style name="current-line" background="#292012"/>
+  <style name="bracket-match" foreground="#fff4d6" background="#674518" bold="true"/>
+  <style name="def:comment" foreground="#9c7e4c" italic="true"/>
+  <style name="def:keyword" foreground="#ffd176" bold="true"/>
+  <style name="def:type" foreground="#f5b041"/>
+  <style name="def:decimal" foreground="#fde68a"/>
+  <style name="def:base-n-integer" foreground="#fde68a"/>
+  <style name="def:string" foreground="#fcd34d"/>
+  <style name="def:preprocessor" foreground="#fbbf24" bold="true"/>
+</style-scheme>

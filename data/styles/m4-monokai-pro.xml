@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Monokai Pro -->
+<style-scheme id="m4-monokai-pro" name="Monokai Pro" version="1.0">
+  <style name="text" foreground="#fcfcfa" background="#2d2a2e"/>
+  <style name="selection" foreground="#ffffff" background="#5b595c"/>
+  <style name="selection-unfocused" foreground="#fcfcfa" background="#4b4435"/>
+  <style name="cursor" foreground="#ff6188"/>
+  <style name="line-numbers" foreground="#727072" background="#221f22"/>
+  <style name="current-line" background="#383539"/>
+  <style name="bracket-match" foreground="#ffffff" background="#5b595c" bold="true"/>
+  <style name="def:comment" foreground="#727072" italic="true"/>
+  <style name="def:keyword" foreground="#ff6188" bold="true"/>
+  <style name="def:type" foreground="#78dce8"/>
+  <style name="def:decimal" foreground="#ab9df2"/>
+  <style name="def:base-n-integer" foreground="#ab9df2"/>
+  <style name="def:string" foreground="#ffd866"/>
+  <style name="def:preprocessor" foreground="#a9dc76" bold="true"/>
+</style-scheme>

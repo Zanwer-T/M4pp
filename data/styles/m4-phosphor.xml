@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Phosphor Green -->
+<style-scheme id="m4-phosphor" name="Phosphor Green" version="1.0">
+  <style name="text" foreground="#9ef7b2" background="#0c1610"/>
+  <style name="selection" foreground="#f2fff5" background="#23693c"/>
+  <style name="selection-unfocused" foreground="#9ef7b2" background="#204a30"/>
+  <style name="cursor" foreground="#6dff9e"/>
+  <style name="line-numbers" foreground="#74c989" background="#132419"/>
+  <style name="current-line" background="#13261a"/>
+  <style name="bracket-match" foreground="#f2fff5" background="#23693c" bold="true"/>
+  <style name="def:comment" foreground="#4d9462" italic="true"/>
+  <style name="def:keyword" foreground="#6dff9e" bold="true"/>
+  <style name="def:type" foreground="#5eead4"/>
+  <style name="def:decimal" foreground="#bef264"/>
+  <style name="def:base-n-integer" foreground="#bef264"/>
+  <style name="def:string" foreground="#a7f3d0"/>
+  <style name="def:preprocessor" foreground="#86efac" bold="true"/>
+</style-scheme>

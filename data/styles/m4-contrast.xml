@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: M4 High Contrast -->
+<style-scheme id="m4-contrast" name="M4 High Contrast" version="1.0">
+  <style name="text" foreground="#5ce1ff" background="#000000"/>
+  <style name="selection" foreground="#000000" background="#00c8ff"/>
+  <style name="selection-unfocused" foreground="#5ce1ff" background="#004080"/>
+  <style name="cursor" foreground="#99ecff"/>
+  <style name="line-numbers" foreground="#00a8ff" background="#000000"/>
+  <style name="current-line" background="#001a33"/>
+  <style name="bracket-match" foreground="#000000" background="#00c8ff" bold="true"/>
+  <style name="def:comment" foreground="#1e90ff" italic="true"/>
+  <style name="def:keyword" foreground="#99ecff" bold="true"/>
+  <style name="def:type" foreground="#00e5ff"/>
+  <style name="def:decimal" foreground="#b3e5ff"/>
+  <style name="def:base-n-integer" foreground="#b3e5ff"/>
+  <style name="def:string" foreground="#70e0ff"/>
+  <style name="def:preprocessor" foreground="#00bfff" bold="true"/>
+</style-scheme>

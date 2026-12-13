@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     M4++ Theme: Midnight Blue -->
+<style-scheme id="m4-midnight" name="Midnight Blue" version="1.0">
+  <style name="text" foreground="#eaf1ff" background="#121c2f"/>
+  <style name="selection" foreground="#ffffff" background="#255387"/>
+  <style name="selection-unfocused" foreground="#eaf1ff" background="#284d72"/>
+  <style name="cursor" foreground="#9dd0ff"/>
+  <style name="line-numbers" foreground="#a9bcd7" background="#1b2940"/>
+  <style name="current-line" background="#1c2d47"/>
+  <style name="bracket-match" foreground="#ffffff" background="#255387" bold="true"/>
+  <style name="def:comment" foreground="#7f99bd" italic="true"/>
+  <style name="def:keyword" foreground="#9dd0ff" bold="true"/>
+  <style name="def:type" foreground="#7cc4fa"/>
+  <style name="def:decimal" foreground="#ffd580"/>
+  <style name="def:base-n-integer" foreground="#ffd580"/>
+  <style name="def:string" foreground="#a5f3fc"/>
+  <style name="def:preprocessor" foreground="#bae6fd" bold="true"/>
+</style-scheme>
