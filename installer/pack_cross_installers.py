@@ -114,7 +114,8 @@ def build_payload_tar_gz() -> bytes:
             if not dpath.is_dir():
                 raise FileNotFoundError(f"Missing required directory: {dpath}")
             for root, dirs, files in os.walk(dpath):
-                dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+                # Skip Python caches and Windows-only Delphi VCL archives/test corpora
+                dirs[:] = sorted(d for d in dirs if d not in {"__pycache__", "VCL"})
                 for f in sorted(files):
                     if f.endswith((".pyc", ".obj", ".o", ".exe", ".dll")):
                         continue
