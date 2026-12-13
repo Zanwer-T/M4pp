@@ -6,7 +6,7 @@
 
 **Modern Native C & C++ Studio, Parallel GCC Compiler & Live GDB Debugger**
 
-[![Version](https://img.shields.io/badge/version-6.4.0-2563eb?style=for-the-badge)](#building-from-source)
+[![Version](https://img.shields.io/badge/version-6.4.0-2563eb?style=for-the-badge)](https://github.com/Zanwer-T/M4pp/releases/latest)
 [![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-1d4ed8?style=for-the-badge)](#cross-platform-installers)
 [![Themes](https://img.shields.io/badge/themes-25%20Built--In-0284c7?style=for-the-badge)](#25-built-in-themes-settings--quick-change)
 [![License](https://img.shields.io/badge/license-GPL--2.0%2B-1e3a8a?style=for-the-badge)](LICENSE)
@@ -34,11 +34,11 @@
 
 Every platform ships with a matching **deep-sapphire blue 4-step Graphical Setup Wizard** and dedicated **Uninstaller**:
 
-| Operating System | Installer Package | Architecture & Package Formats |
-| :--- | :--- | :--- |
-| **Windows 10 / 11** | `M4++-Installer.exe` | `x64` standalone blue-glass WPF Acrylic Setup Wizard + `Uninstall-M4++.exe` (Current User or All Users scope, `.c/.cpp/.h/.hpp/.dev` file associations, PATH registration, silent CLI) |
-| **Linux** | `M4++-Linux-Installer.run` | Deep-sapphire GTK3 GUI Setup Wizard supporting rootless `~/.local` install **or** automatic native **`.deb`** (Ubuntu/Debian) & **`.rpm`** (Fedora/RHEL/openSUSE) package build & install |
-| **macOS** | `M4++-macOS-Installer.command` | Finder double-clickable blue-glass Setup Wizard for **Apple Silicon (`arm64`)** & **Intel (`x86_64`)** — installs `M4++.app` with Retina `m4pp.icns`, or exports native **`.pkg`** & **`.dmg`** |
+| Operating System | Installer Package | Architecture & Package Formats | Direct Download |
+| :--- | :--- | :--- | :--- |
+| **Windows 10 / 11** | `M4++-Installer.exe` | `x64` standalone blue-glass WPF Acrylic Setup Wizard + `Uninstall-M4++.exe` (Current User or All Users scope, `.c/.cpp/.h/.hpp/.dev` file associations, PATH registration, silent CLI) | [**⬇ Download `.exe` (32.1 MB)**](https://github.com/Zanwer-T/M4pp/releases/latest/download/M4++-Installer.exe) |
+| **Linux** | `M4++-Linux-Installer.run` | Deep-sapphire GTK3 GUI Setup Wizard supporting rootless `~/.local` install **or** automatic native **`.deb`** (Ubuntu/Debian) & **`.rpm`** (Fedora/RHEL/openSUSE) package build & install | [**⬇ Download `.run` (9.0 MB)**](https://github.com/Zanwer-T/M4pp/releases/latest/download/M4++-Linux-Installer.run) |
+| **macOS** | `M4++-macOS-Installer.command` | Finder double-clickable blue-glass Setup Wizard for **Apple Silicon (`arm64`)** & **Intel (`x86_64`)** — installs `M4++.app` with Retina `m4pp.icns`, or exports native **`.pkg`** & **`.dmg`** | [**⬇ Download `.command` (9.0 MB)**](https://github.com/Zanwer-T/M4pp/releases/latest/download/M4++-macOS-Installer.command) |
 
 ### Quick Install Commands
 
