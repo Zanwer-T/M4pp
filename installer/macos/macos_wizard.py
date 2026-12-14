@@ -21,7 +21,7 @@ import webbrowser
 from pathlib import Path
 
 APP_TITLE = "M4++"
-APP_VERSION = "6.4.0"
+APP_VERSION = "6.4.1"
 
 
 def human_bytes(num: float) -> str:
@@ -503,8 +503,8 @@ def run_macos_tk_wizard(src_dir: Path, caller_dir: Path) -> int:
             tk.Label(
                 card,
                 text=(
-                    "Modern Modern C/C++ IDE & Deep Sapphire Studio, Macro Assembler & Live "
-                    "Debugger with theme-synced macOS titlebar, 17 themes, and offline HTML guide."
+                    "Modern C/C++ IDE & Deep Sapphire Studio with JetBrains-style slim UI, "
+                    "25 themes, ultra-lightweight RAM engine, and offline HTML guide."
                 ),
                 bg="#081120",
                 fg="#889bb8",
@@ -779,7 +779,7 @@ def run_cocoa_osascript_wizard(src_dir: Path, caller_dir: Path) -> int:
 
     welcome_script = (
         f'display dialog "Welcome to {APP_TITLE} v{APP_VERSION}\\n\\n'
-        "Modern Modern C/C++ IDE & Deep Sapphire Studio, Macro Assembler & Live Debugger.\\n\\n"
+        "Modern C/C++ IDE & Deep Sapphire Studio with 25 themes and live GDB debugger.\\n\\n"
         'By continuing, you accept the GNU General Public License (GPL-2.0+)." '
         f'buttons {{"Cancel", "Continue"}} default button "Continue" '
         f'with title "{APP_TITLE} Setup"{icon_clause}'

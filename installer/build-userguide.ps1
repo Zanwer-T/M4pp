@@ -354,7 +354,7 @@ $html = @'
       <div>__INLINE_SVG__</div>
       <div>
         <div class="badge-row">
-          <span class="pill">M4++ v6.4</span>
+          <span class="pill">M4++ v6.4.1</span>
           <span class="pill">25 Built-In Themes</span>
           <span class="pill">Top 10 Famous Themes</span>
           <span class="pill">DWM Titlebar Sync</span>

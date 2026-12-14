@@ -29,8 +29,8 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("M4++ / Dev-C++ Contributors")]
 [assembly: AssemblyProduct("M4++")]
 [assembly: AssemblyCopyright("Copyright (C) 2004-2026 Dev-C++ & M4++ Contributors (GPL-2.0+)")]
-[assembly: AssemblyVersion("6.4.0.0")]
-[assembly: AssemblyFileVersion("6.4.0.0")]
+[assembly: AssemblyVersion("6.4.1.0")]
+[assembly: AssemblyFileVersion("6.4.1.0")]
 
 namespace M4Setup
 {
@@ -269,7 +269,7 @@ namespace M4Setup
     internal static class InstallerEngine
     {
         public const string AppName = "M4++";
-        public const string AppVersion = "6.4.0";
+        public const string AppVersion = "6.4.1";
         public const string AppUserModelId = "M4PP.Studio.IDE.v1";
         public const string Publisher = "M4++ / Dev-C++ Contributors";
         public const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\M4++";
@@ -1518,7 +1518,7 @@ namespace M4Setup
             };
             verBadge.Child = new TextBlock
             {
-                Text = "v6.4.0 • x64",
+                Text = "v6.4.1 • x64",
                 Foreground = new SolidColorBrush(Color.FromRgb(164, 195, 243)),
                 FontFamily = new FontFamily("Consolas"),
                 FontSize = 10.5,
@@ -1854,7 +1854,7 @@ namespace M4Setup
             });
             header.Children.Add(new TextBlock
             {
-                Text = "Install the M4++ C/C++ IDE, 17-theme deep-sapphire workbench, and live GDB debugger.",
+                Text = "Install M4++ v6.4.1 — JetBrains-style C/C++ IDE, 25 themes, ultra-lightweight RAM engine & live GDB debugger.",
                 Foreground = new SolidColorBrush(Color.FromArgb(195, 207, 224, 250)),
                 FontFamily = new FontFamily("Segoe UI"),
                 FontSize = 12,
@@ -2294,75 +2294,75 @@ namespace M4Setup
         {
             new string[] {
                 "01 Themes",
-                "View → Theme  •  16 Built-In Modes",
-                "Signature M4 Deep Sapphire & Royal-Blue Highlights",
-                "Keep crisp sapphire-blue and neutral workbench surfaces while selections, active tabs, and GDB trace highlights glow in royal blue.",
-                "m4-dark / m4-light",
-                "Highlight: #13305B",
+                "View → Theme  •  25 Built-In Modes",
+                "Signature M4 Deep Sapphire & 25 Instant Themes",
+                "Switch effortlessly between System, Light, Dark, High Contrast, M4++, all Top 10 Famous Themes, and 10 Studio Presets in ~150 ms.",
+                "View → Theme / Options",
+                "Highlight: #2563EB",
                 "acc = (acc * 31) ^ lane;  // [Sapphire Selection] ← Active GDB Line",
-                "System mode detects Windows Light/Dark preference with royal-blue accents; M4 delivers deep sapphire glass.",
-                "Includes 17 built-in themes: System, Light, Dark, M4, Pure #000000 Blue High Contrast & 12 Studio Presets.",
-                "Selected theme saves automatically to %LOCALAPPDATA%\\M4++\\preferences.ini."
+                "Quick-switch System, Light, Dark, High Contrast, M4++, and Top 10 Famous Themes from View → Theme.",
+                "Browse all 25 built-in themes in Tools → Options → Environment → Appearance with cached SVG icons.",
+                "Native Windows 10/11 DWM titlebar colors and borders sync automatically with every theme."
             },
             new string[] {
-                "02 Zoom",
-                "Editor  •  Ctrl + Scroll / Ctrl + Plus / Minus",
-                "Typography & Smooth Mouse-Wheel Zoom",
-                "Scale assembly code effortlessly from compact 6 pt overview up to 72 pt presentation size.",
-                "preferences.ini → [Editor]",
-                "Range: 6 pt – 72 pt",
-                "LXI H, 4200h    [Ctrl + Mouse Wheel ↑/↓]  [Ctrl + +]  [Ctrl + -]",
-                "Hold Ctrl and scroll your mouse wheel or trackpad anywhere over the code editor.",
-                "Font family, style, and point size persist automatically across restarts.",
-                "Diagnostic error and warning markers appear inline in the editor gutter."
+                "02 JetBrains UI",
+                "Slim Run-Widget Toolbar & Upright Icon Stripe",
+                "Modern JetBrains-Style Workbench Chrome",
+                "Compact tiered borderless toolbar icons, upright centered left Tool Window Stripe, and flat accent-underlined tabs.",
+                "Ctrl+Alt+E / Ctrl+Alt+M",
+                "Hideable Docks",
+                "[Compile F9]  [Run F10]  [Compile & Run F11]  |  MinGW-w64 GCC 64-bit",
+                "Idle debug stepping controls auto-hide automatically and appear only when an active GDB session runs.",
+                "Toggle Explorer (Ctrl+Alt+E) and Messages (Ctrl+Alt+M) panels anytime for distraction-free coding.",
+                "Ultra-slim borderless status bar and crisp vector close buttons maximize code viewport space."
             },
             new string[] {
-                "03 Keybinds",
-                "Settings → Keybindings",
-                "Customizable Keyboard Shortcuts Studio",
-                "Remap any simulator or debugger action to your own shortcut chords with instant conflict-free persistence.",
-                "Keybindings Studio",
-                "1-Click Reset",
-                "[Ctrl + X] Run   •   [Ctrl + D] Debug Pause   •   [Ctrl + R] Reset All",
-                "Ctrl+X assembles and executes immediately without cutting editor text.",
-                "Ctrl+D enters live debug mode paused cleanly at your program's first instruction.",
-                "F11 compiles & runs with parallel GCC jobs; F5/F7/F8 step through GDB debugging."
+                "03 Memory",
+                "Ultra-Lightweight Native RAM Engine",
+                "~10–30 MB Resident RAM With Zero Features Removed",
+                "Immediate C++ parser scratch buffer release, string-interned AST nodes, lazy file-tree root loading, and idle OS heap compaction.",
+                "Bounded Caches",
+                "Low Footprint",
+                "Resident Working Set: ~7–30 MB  •  Full C/C++ AST & Autocomplete Intact",
+                "Tokenizer and preprocessor buffers are freed immediately after parsing completes.",
+                "Icon, pixmap, and tool-output log caches stay tightly bounded without degrading responsiveness.",
+                "Windows heap compaction trims unused pages smoothly when the workbench sits idle."
             },
             new string[] {
-                "04 Listing",
-                "Assembler → Assemble / Show Listing",
-                "Load Origin & Hardware Hex Opcode Listing",
-                "Build C++17/C++20 console, GUI, DLL, and static library targets with bundled MinGW/TDM-GCC & AStyle formatting.",
-                "Origin: 4200h",
-                "Two-Pass Assembler",
-                "4200: 3E 5A (MVI A,5Ah)   •   4202: 32 50 42 (STA 4250h)   •   4205: 76 (HLT)",
-                "Set 'Load me at' (e.g., 4200h) in the top bar before assembling.",
-                "Save-time assembly validation checks syntax without disrupting active debug sessions.",
-                "Open Assembler → Show Listing to view, copy, or print full machine opcodes."
+                "04 Compiler",
+                "Execute → Compile / Run / Rebuild All",
+                "C++17 / C++20 Parallel MinGW-w64 Compilation",
+                "Build C and C++ console, GUI, DLL, and static library targets with parallel GCC jobs and built-in AStyle code formatting.",
+                "F9 / F10 / F11 / F12",
+                "MinGW-w64 GCC",
+                "g++ -std=c++20 -O2 -Wall main.cpp -o main.exe   •   0 errors (0.24s)",
+                "Auto-detects installed MinGW/TDM-GCC compiler sets and supports per-project compiler profiles.",
+                "Jump directly to compiler diagnostics in the flat Messages → Issues panel with one click.",
+                "Ctrl + Mouse Wheel zooms the editor font smoothly and persists your preferred size across sessions."
             },
             new string[] {
-                "05 Debug",
-                "Debug Toolbar & Right CPU Inspector",
-                "Live Register Cards, Flags & Bus Trace",
-                "Step instruction-by-instruction and watch modified registers, flags, and disassembly update in real time.",
-                "CPU State: DEBUG PAUSED",
-                "Sliced Execution",
-                "PC: 4202h  |  SP: FFFFh  |  [A: 5Ah (Changed)]  |  Flags: S=0 Z=0 AC=0 P=1 CY=0",
-                "Click any line in the left gutter to toggle execution breakpoints.",
+                "05 Debugger",
+                "Execute → Debug (F5) & Live GDB Panels",
+                "Integrated GDB Debugging, Watches & CPU Diff",
+                "Set gutter breakpoints, step line-by-line, inspect local variables and call stacks, and watch mutated CPU registers glow.",
+                "F5 / F7 / F8",
+                "Live GDB Session",
+                "RAX*: 0x0003E7F  |  RCX*: 0x000007F  |  RIP*: 0x04015B4  (Changed *)",
+                "Click any editor gutter line or press Ctrl+F5 to toggle execution breakpoints.",
                 "CPU registers mutated on the last GDB step highlight with * in sapphire blue.",
-                "Bounded execution slices keep the UI responsive even during infinite loops."
+                "Inspect live Watch expressions, Backtrace frames, and x86/x64 disassembly in real time."
             },
             new string[] {
-                "06 Memory",
-                "Memory / I/O / Stack / Keypad Tabs",
-                "Bulk Memory Writer, 256 I/O Ports & Labs",
-                "Inspect live x86/x64 disassembly, call stack backtrace, watches, and offline interactive C/C++ User Guide (F1).",
-                "Write Data to Memory",
-                "0000h – FFFFh",
-                "Formats: [Hex Bytes: 2A FF 10]  •  [Decimal: 42, 255]  •  [UTF-8 Text]",
-                "Use 'Write Data' in the Memory tab with automatic 16-bit FFFFh bounds checking.",
-                "Edit I/O ports (00h–FFh), inspect Stack frames, or insert opcodes via the Keypad tab.",
-                "File → Examples opens read-safe editable copies (N-Queens, Sorting, Binary Search, BCD)."
+                "06 User Guide",
+                "Help → User Guide (F1) & Keybindings",
+                "Offline Deep-Sapphire Interactive Handbook",
+                "Explore the built-in HTML User Guide, C/C++ & GDB reference cards, 7-Stop Options Tour, and customizable shortcuts.",
+                "F1 Interactive Guide",
+                "100% Offline",
+                "Press [F1] anytime for filterable C/C++ pro tips, theme matrix & shortcuts",
+                "Customize any editor, build, or debug shortcut with instant conflict-free persistence.",
+                "Portable-ready configuration keeps your themes, zoom, and compiler sets organized cleanly.",
+                "Includes a dedicated deep-sapphire graphical Uninstaller for clean removal anytime."
             }
         };
 
@@ -2700,7 +2700,7 @@ namespace M4Setup
             });
             sp.Children.Add(new TextBlock
             {
-                Text = "All simulator binaries, GTK3 runtime libraries, themes, examples, and offline documentation have been installed.",
+                Text = "All M4++ IDE binaries, Qt6 & MinGW runtime libraries, 25 themes, templates, and offline documentation have been installed.",
                 Foreground = new SolidColorBrush(Color.FromArgb(190, 207, 224, 250)),
                 FontFamily = new FontFamily("Segoe UI"),
                 FontSize = 12,
@@ -3155,7 +3155,7 @@ namespace M4Setup
 
             if (fullDir.Length > 155)
             {
-                ShowGlassModal("Folder Path Too Long", "Please choose a shorter destination folder path (155 characters or fewer) so nested GTK3 assets fit within Windows MAX_PATH.", "OK", null, null);
+                ShowGlassModal("Folder Path Too Long", "Please choose a shorter destination folder path (155 characters or fewer) so nested runtime assets fit within Windows MAX_PATH.", "OK", null, null);
                 return;
             }
 
@@ -3190,7 +3190,7 @@ namespace M4Setup
             if (running.Count > 0)
             {
                 ShowGlassModal(
-                    "Simulator Currently Running",
+                    "M4++ Currently Running",
                     "M4++ is currently open in the target folder. Close it and click Retry to continue.",
                     "Retry",
                     "Cancel",
@@ -3409,7 +3409,7 @@ namespace M4Setup
             if (showHelp)
             {
                 MessageBox.Show(
-                    "M4++ Glass Setup (v6.4.0)\n\n" +
+                    "M4++ Glass Setup (v6.4.1)\n\n" +
                     "CLI Switches:\n" +
                     "  /S, /SILENT, /QUIET   Unattended silent installation\n" +
                     "  /DIR=\"<path>\"         Custom destination folder\n" +

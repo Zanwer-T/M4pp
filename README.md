@@ -31,13 +31,13 @@
 
 ---
 
-## Cross-Platform Installers
+## Cross-Platform Installers (v6.4.1)
 
-Every platform ships with a matching **deep-sapphire blue 4-step Graphical Setup Wizard** and dedicated **Uninstaller**:
+Every platform ships with the updated **v6.4.1** JetBrains-style workbench (upright icon stripe & ultra-lightweight RAM engine), matching **deep-sapphire blue 4-step Graphical Setup Wizard**, and dedicated **Uninstaller**:
 
 | Operating System | Installer Package | Architecture & Package Formats | Direct Download |
 | :--- | :--- | :--- | :--- |
-| **Windows 10 / 11** | `M4++-Installer.exe` | `x64` standalone blue-glass WPF Acrylic Setup Wizard + `Uninstall-M4++.exe` (Current User or All Users scope, `.c/.cpp/.h/.hpp/.dev` file associations, PATH registration, silent CLI) | [**⬇ Download `.exe` (32.1 MB)**](https://github.com/Zanwer-T/M4pp/releases/latest/download/M4++-Installer.exe) |
+| **Windows 10 / 11** | `M4++-Installer.exe` | `x64` standalone blue-glass WPF Acrylic Setup Wizard + `Uninstall-M4++.exe` (zero missing DLLs, Current User or All Users scope, `.c/.cpp/.h/.hpp/.dev` associations, PATH, silent CLI) | [**⬇ Download `.exe` (32.1 MB)**](https://github.com/Zanwer-T/M4pp/releases/latest/download/M4++-Installer.exe) |
 | **Linux** | `M4++-Linux-Installer.run` | Deep-sapphire GTK3 GUI Setup Wizard supporting rootless `~/.local` install **or** automatic native **`.deb`** (Ubuntu/Debian) & **`.rpm`** (Fedora/RHEL/openSUSE) package build & install | [**⬇ Download `.run` (9.0 MB)**](https://github.com/Zanwer-T/M4pp/releases/latest/download/M4++-Linux-Installer.run) |
 | **macOS** | `M4++-macOS-Installer.command` | Finder double-clickable blue-glass Setup Wizard for **Apple Silicon (`arm64`)** & **Intel (`x86_64`)** — installs `M4++.app` with Retina `m4pp.icns`, or exports native **`.pkg`** & **`.dmg`** | [**⬇ Download `.command` (9.0 MB)**](https://github.com/Zanwer-T/M4pp/releases/latest/download/M4++-macOS-Installer.command) |
 
@@ -132,7 +132,7 @@ M4++ is built on the Embarcadero Dev-C++ VCL codebase (`Source\devcpp.dpr` / `So
 2. Run `Source\CompileResources.bat` if you modify `DefaultFiles.rc`, `Icons.rc`, or `m4pp.rc`.
 
 ### 2. Rebuilding Assets, User Guide & Cross-Platform Installers
-- **Regenerate SVG → PNG / ICO / ICNS & 16 Theme Files**:
+- **Regenerate SVG → PNG / ICO / ICNS & 25 Theme Files**:
   ```powershell
   python .\installer\generate-icons.py
   python .\installer\generate-themes.py
@@ -159,9 +159,9 @@ M4++ is built on the Embarcadero Dev-C++ VCL codebase (`Source\devcpp.dpr` / `So
 ## Repository Structure
 
 ```text
-├── Source/               # Delphi IDE source, M4Theme.pas (17 themes + DWM), M4Keybinds.pas, M4Paths.pas & RC assets
-├── Themes/               # 16 ready-to-load M4++ .syntax color schemes (M4 sapphire, M4 Light/Dark/Contrast + 12 presets)
-├── data/styles/          # 16 companion XML color scheme definitions & AppStream metadata
+├── Source/               # Delphi IDE source, M4Theme.pas (25 themes + DWM), M4Keybinds.pas, M4Paths.pas & RC assets
+├── Themes/               # 25 ready-to-load M4++ .syntax color schemes (M4 sapphire, Top 10 famous & 10 studio presets)
+├── data/styles/          # Companion XML color scheme definitions & AppStream metadata
 ├── pixmaps/              # Blue M4++ vector (.svg), desktop (.png), Windows (.ico) & macOS (.icns) icons
 ├── Help/                 # Offline Deep-Sapphire Interactive HTML User Guide & 7-Stop App Options Tour (userguide.htm)
 ├── docs/                 # Deep-Sapphire glassmorphism GitHub Pages showcase & generated showcase visuals

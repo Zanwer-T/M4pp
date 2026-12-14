@@ -27,8 +27,8 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("M4++ / Dev-C++ Contributors")]
 [assembly: AssemblyProduct("M4++")]
 [assembly: AssemblyCopyright("Copyright (C) 2004-2026 Dev-C++ & M4++ Contributors (GPL-2.0+)")]
-[assembly: AssemblyVersion("6.4.0.0")]
-[assembly: AssemblyFileVersion("6.4.0.0")]
+[assembly: AssemblyVersion("6.4.1.0")]
+[assembly: AssemblyFileVersion("6.4.1.0")]
 
 namespace M4Uninstaller
 {
@@ -313,7 +313,7 @@ namespace M4Uninstaller
 
         public static void PerformUninstall(UninstallConfig cfg, Action<int, string> progress)
         {
-            if (progress != null) progress(5, "Checking running simulator processes...");
+            if (progress != null) progress(5, "Checking running M4++ processes...");
             List<Process> running = FindRunningInstances(cfg.InstallDir);
             if (running.Count > 0 && cfg.ForceClose)
             {
@@ -702,7 +702,7 @@ namespace M4Uninstaller
             Grid statusRow = new Grid { Margin = new Thickness(0, 22, 0, 8) };
             _txtStatus = new TextBlock
             {
-                Text = "Ready to remove installed simulator files, shortcuts, and registry entries.",
+                Text = "Ready to remove installed M4++ IDE files, shortcuts, and registry entries.",
                 Foreground = new SolidColorBrush(Color.FromArgb(215, 225, 232, 242)),
                 FontFamily = new FontFamily("Segoe UI"),
                 FontSize = 12,

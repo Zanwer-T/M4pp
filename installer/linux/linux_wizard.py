@@ -23,7 +23,7 @@ from pathlib import Path
 
 APP_TITLE = "M4++"
 APP_ID = "m4pp"
-APP_VERSION = "6.4.0"
+APP_VERSION = "6.4.1"
 
 
 def human_bytes(num: float) -> str:
@@ -460,7 +460,7 @@ def perform_installation(
             result["error"] = "Compilation failed."
             return result
 
-        progress_cb(0.76, "Installing application, 17 themes, icons & HTML guide...")
+        progress_cb(0.76, "Installing application, 25 themes, icons & HTML guide...")
         stage_check = src_dir / "build-manifest-stage"
         env_stage = os.environ.copy()
         env_stage["DESTDIR"] = str(stage_check)
@@ -845,8 +845,8 @@ def run_gtk_wizard(src_dir: Path, caller_dir: Path) -> int:
     h_title.get_style_context().add_class("hero-title")
     h_desc = Gtk.Label(
         label=(
-            "Modern Modern C/C++ IDE & Deep Sapphire Studio, Macro Assembler, and Live Bus "
-            "Debugger with dark-green highlights, 17 themes, and interactive offline HTML guide."
+            "Modern C/C++ IDE & Deep Sapphire Studio with JetBrains-style slim UI, "
+            "25 themes, ultra-lightweight RAM engine, and interactive offline HTML guide."
         ),
         xalign=0,
     )
@@ -1323,7 +1323,7 @@ def run_tk_wizard(src_dir: Path, caller_dir: Path) -> int:
             ).pack(anchor="w")
             tk.Label(
                 card,
-                text="Modern Intel C/C++ Simulator, Assembler & Debugger with 17 themes and HTML guide.",
+                text="Modern C/C++ IDE & Deep Sapphire Studio with 25 themes and HTML guide.",
                 bg="#081120",
                 fg="#889bb8",
                 wraplength=510,

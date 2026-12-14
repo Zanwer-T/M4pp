@@ -101,7 +101,7 @@ def add_normalized_file(tf: tarfile.TarFile, full_path: Path, arc_rel: str) -> N
 
 def build_payload_tar_gz() -> bytes:
     buf = io.BytesIO()
-    prefix = "m4pp-6.4.0"
+    prefix = "m4pp-6.4.1"
     with tarfile.open(fileobj=buf, mode="w:gz", compresslevel=9) as tf:
         for fname in TOP_FILES:
             fpath = REPO_ROOT / fname
@@ -128,7 +128,7 @@ def build_payload_tar_gz() -> bytes:
 LINUX_HEADER = """#!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
 # ============================================================================
-# M4++ v6.4.0 — Self-Extracting Linux Graphical Setup Wizard (.run)
+# M4++ v6.4.1 — Self-Extracting Linux Graphical Setup Wizard (.run)
 # Usage:
 #   chmod +x M4++-Linux-Installer.run
 #   ./M4++-Linux-Installer.run                  # Deep-Sapphire GUI Setup Wizard
@@ -167,7 +167,7 @@ with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tf:
     tf.extractall(out_dir)
 __PY_EXTRACT__
 
-SRC_ROOT="$TMP_WORK/m4pp-6.4.0"
+SRC_ROOT="$TMP_WORK/m4pp-6.4.1"
 EXTRA_ARGS=()
 for arg in "$@"; do
   case "$arg" in
@@ -185,7 +185,7 @@ __M4++_PAYLOAD_BELOW__
 MACOS_HEADER = """#!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
 # ============================================================================
-# M4++ v6.4.0 — Self-Extracting macOS Graphical Setup Wizard (.command)
+# M4++ v6.4.1 — Self-Extracting macOS Graphical Setup Wizard (.command)
 # Double-click in macOS Finder or run from Terminal:
 #   chmod +x M4++-macOS-Installer.command
 #   ./M4++-macOS-Installer.command                # Deep-Sapphire GUI Setup Wizard
@@ -228,7 +228,7 @@ with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tf:
     tf.extractall(out_dir)
 __PY_EXTRACT__
 
-SRC_ROOT="$TMP_WORK/m4pp-6.4.0"
+SRC_ROOT="$TMP_WORK/m4pp-6.4.1"
 python3 "$SRC_ROOT/installer/macos/macos_wizard.py" --src "$SRC_ROOT" --caller-dir "$CALLER_DIR" "$@"
 exit 0
 __M4++_PAYLOAD_BELOW__
@@ -257,32 +257,32 @@ def verify_self_extractor(dest: Path) -> int:
     with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tf:
         names = set(tf.getnames())
     required = {
-        "m4pp-6.4.0/M4++.desktop.in",
-        "m4pp-6.4.0/LICENSE",
-        "m4pp-6.4.0/README.md",
-        "m4pp-6.4.0/Source/M4Paths.pas",
-        "m4pp-6.4.0/Source/M4Theme.pas",
-        "m4pp-6.4.0/Source/M4Keybinds.pas",
-        "m4pp-6.4.0/Themes/M4++.syntax",
-        "m4pp-6.4.0/Themes/One Dark Pro.syntax",
-        "m4pp-6.4.0/Themes/Dracula.syntax",
-        "m4pp-6.4.0/Themes/Tokyo Night.syntax",
-        "m4pp-6.4.0/Themes/Catppuccin.syntax",
-        "m4pp-6.4.0/Themes/GitHub Theme.syntax",
-        "m4pp-6.4.0/Themes/Gruvbox.syntax",
-        "m4pp-6.4.0/Themes/Nord.syntax",
-        "m4pp-6.4.0/Themes/Monokai Pro.syntax",
-        "m4pp-6.4.0/Themes/Solarized.syntax",
-        "m4pp-6.4.0/Themes/Night Owl.syntax",
-        "m4pp-6.4.0/data/styles/m4-sapphire.xml",
-        "m4pp-6.4.0/data/styles/m4-contrast.xml",
-        "m4pp-6.4.0/Help/userguide.htm",
-        "m4pp-6.4.0/pixmaps/m4pp.svg",
-        "m4pp-6.4.0/pixmaps/m4pp.icns",
-        "m4pp-6.4.0/installer/linux/build-linux-packages.sh",
-        "m4pp-6.4.0/installer/linux/linux_wizard.py",
-        "m4pp-6.4.0/installer/macos/build-macos-packages.sh",
-        "m4pp-6.4.0/installer/macos/macos_wizard.py",
+        "m4pp-6.4.1/M4++.desktop.in",
+        "m4pp-6.4.1/LICENSE",
+        "m4pp-6.4.1/README.md",
+        "m4pp-6.4.1/Source/M4Paths.pas",
+        "m4pp-6.4.1/Source/M4Theme.pas",
+        "m4pp-6.4.1/Source/M4Keybinds.pas",
+        "m4pp-6.4.1/Themes/M4++.syntax",
+        "m4pp-6.4.1/Themes/One Dark Pro.syntax",
+        "m4pp-6.4.1/Themes/Dracula.syntax",
+        "m4pp-6.4.1/Themes/Tokyo Night.syntax",
+        "m4pp-6.4.1/Themes/Catppuccin.syntax",
+        "m4pp-6.4.1/Themes/GitHub Theme.syntax",
+        "m4pp-6.4.1/Themes/Gruvbox.syntax",
+        "m4pp-6.4.1/Themes/Nord.syntax",
+        "m4pp-6.4.1/Themes/Monokai Pro.syntax",
+        "m4pp-6.4.1/Themes/Solarized.syntax",
+        "m4pp-6.4.1/Themes/Night Owl.syntax",
+        "m4pp-6.4.1/data/styles/m4-sapphire.xml",
+        "m4pp-6.4.1/data/styles/m4-contrast.xml",
+        "m4pp-6.4.1/Help/userguide.htm",
+        "m4pp-6.4.1/pixmaps/m4pp.svg",
+        "m4pp-6.4.1/pixmaps/m4pp.icns",
+        "m4pp-6.4.1/installer/linux/build-linux-packages.sh",
+        "m4pp-6.4.1/installer/linux/linux_wizard.py",
+        "m4pp-6.4.1/installer/macos/build-macos-packages.sh",
+        "m4pp-6.4.1/installer/macos/macos_wizard.py",
     }
     missing = required - names
     if missing:
