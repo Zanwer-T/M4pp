@@ -257,8 +257,9 @@ MainWindow::MainWindow(QWidget *parent)
 
     //toolbar takes the owner
     mCompilerSet = new QComboBox(this);
-    mCompilerSet->setMinimumWidth(200);
-    mCompilerSet->setMaximumWidth(250);
+    mCompilerSet->setObjectName("m4CompilerCombo");
+    mCompilerSet->setMinimumWidth(170);
+    mCompilerSet->setMaximumWidth(225);
     mCompilerSet->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     ui->toolbarCompilerSet->insertWidget(ui->actionCompiler_Options, mCompilerSet);
     ui->toolbarCompilerSet->insertSeparator(ui->actionCompiler_Options);
@@ -555,8 +556,11 @@ MainWindow::MainWindow(QWidget *parent)
     mQuickThemeGroup = nullptr;
     mToggleExplorerDockAction = nullptr;
     mToggleMessagesDockAction = nullptr;
+    mBtnToggleExplorer = nullptr;
+    mBtnToggleMessages = nullptr;
     mBtnCollapseExplorer = nullptr;
     mBtnCollapseMessages = nullptr;
+    mLblExplorerTitle = nullptr;
     initQuickThemeMenu();
 
     connect(ui->EditorTabsLeft, &EditorsTabWidget::middleButtonClicked,
@@ -1347,6 +1351,7 @@ void MainWindow::applyThemeSettings(const std::shared_ptr<AppTheme> &appTheme, b
             stretchMessagesPanel(!ui->tabMessages->isShrinked());
     }
     applyRoundedStudioStyleSheet(appTheme);
+    updateJetBrainsChromeIcons(appTheme);
     syncNativeWindowTheme(appTheme);
     updateQuickThemeChecks();
     syncDockToggleActions();
@@ -1477,205 +1482,108 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
     const bool isM4 = (appTheme->name().compare("m4", Qt::CaseInsensitive) == 0);
     const bool isContrast = (appTheme->name().compare("high_contrast", Qt::CaseInsensitive) == 0);
 
-    // Distinct elevated button surface so buttons stand out clearly from toolbar/window chrome
-    const QColor btnBg = isContrast
+    // JetBrains New UI surface & hairline hierarchy derived from the active theme
+    const QColor surfaceBg = isContrast
         ? QColor("#06162a")
         : (isM4
-            ? QColor("#123166")
-            : (isDark ? m4MixColor(btn, txt, 0.08) : m4MixColor(base, win, 0.12)));
+            ? QColor("#0d2248")
+            : (isDark ? m4MixColor(win, txt, 0.06) : m4MixColor(base, win, 0.22)));
 
-    // Crisp clearly visible border around every button, tab, input, and menu
-    const QColor btnBorder = isContrast
-        ? QColor("#5ce1ff")
-        : (isM4
-            ? QColor("#3b82f6")
-            : (isDark ? m4MixColor(mid, txt, 0.34) : m4MixColor(mid, txt, 0.28)));
-
-    const QColor panelBorder = isContrast
+    const QColor hairline = isContrast
         ? QColor("#38bdf8")
         : (isM4
-            ? QColor("#2563eb")
-            : (isDark ? m4MixColor(mid, win, 0.15) : m4MixColor(mid, txt, 0.18)));
+            ? QColor("#1b3f7d")
+            : (isDark ? m4MixColor(win, txt, 0.13) : m4MixColor(win, txt, 0.16)));
 
-    const QColor hoverBg = isDark
-        ? m4MixColor(btnBg, accent, 0.36)
-        : m4MixColor(btnBg, accent, 0.16);
+    const QColor ctrlBorder = isContrast
+        ? QColor("#5ce1ff")
+        : (isM4
+            ? QColor("#2f64bd")
+            : (isDark ? m4MixColor(win, txt, 0.22) : m4MixColor(win, txt, 0.24)));
+
+    const QColor hoverBg = isContrast
+        ? QColor("#0c2b4f")
+        : (isDark ? m4MixColor(win, txt, 0.11) : m4MixColor(win, txt, 0.08));
+
     const QColor checkedBg = isContrast
         ? accent
-        : (isDark ? m4MixColor(btnBg, accent, 0.50) : m4MixColor(btnBg, accent, 0.24));
+        : (isDark ? m4MixColor(win, accent, 0.26) : m4MixColor(win, accent, 0.16));
+
     const QColor checkedTxt = isContrast
         ? accentTxt
         : (isDark ? QColor("#ffffff") : txt);
+
+    const QColor primaryBg = isContrast
+        ? QColor("#0a2444")
+        : (isM4
+            ? QColor("#123066")
+            : (isDark ? m4MixColor(win, accent, 0.16) : m4MixColor(base, accent, 0.10)));
+
+    const QColor primaryBorder = isContrast
+        ? QColor("#5ce1ff")
+        : (isM4
+            ? QColor("#3b82f6")
+            : m4MixColor(hairline, accent, 0.42));
+
+    const QColor accentBar = isContrast
+        ? QColor("#5ce1ff")
+        : (isM4 ? QColor("#3b82f6") : accent);
+
     const QColor hoverBorder = isM4 ? QColor("#60a5fa") : link;
     const QColor pressedBg = accent;
-    const QColor disabledBg = isDark ? m4MixColor(win, btnBg, 0.35) : m4MixColor(win, base, 0.35);
-    const QColor disabledBorder = m4MixColor(win, btnBorder, 0.42);
-    const QColor menuBg = isDark ? m4MixColor(win, alt, 0.78) : base;
-    const QColor headerBg = isDark ? m4MixColor(win, alt, 0.45) : m4MixColor(win, alt, 0.65);
-    const int menuFontPx = qMax(11, qRound(pointToPixel(pSettings->environment().interfaceFontSize()) * 0.84));
+    const QColor disabledBg = isDark ? m4MixColor(win, surfaceBg, 0.35) : m4MixColor(win, base, 0.35);
+    const QColor disabledBorder = m4MixColor(win, ctrlBorder, 0.42);
+    const QColor menuBg = isDark ? m4MixColor(win, alt, 0.72) : base;
+    const QColor headerBg = isDark ? m4MixColor(win, base, 0.36) : m4MixColor(win, base, 0.50);
+    const QColor mutedTxt = isContrast
+        ? QColor("#7dd3fc")
+        : (isDark ? m4MixColor(txt, win, 0.36) : m4MixColor(txt, win, 0.40));
+    const QColor scrollThumb = isDark ? m4MixColor(win, txt, 0.22) : m4MixColor(win, txt, 0.26);
+    const QColor scrollThumbHover = isDark ? m4MixColor(win, txt, 0.38) : m4MixColor(win, txt, 0.42);
+
+    const int baseUiPx = pointToPixel(pSettings->environment().interfaceFontSize());
+    const int menuFontPx = qMax(11, qRound(baseUiPx * 0.84));
+    const int compactFontPx = qMax(11, qRound(baseUiPx * 0.82));
 
     const QString qss = QStringLiteral(R"(
         QMainWindow::separator {
             background-color: %1;
-            width: 3px;
-            height: 3px;
+            width: 1px;
+            height: 1px;
         }
         QMainWindow::separator:hover {
-            background-color: %7;
-        }
-        QToolBar {
-            spacing: 4px;
-            padding: 4px 6px;
-            border: none;
-            border-bottom: 1.5px solid %1;
-            background-color: %2;
-        }
-        QToolBar::handle {
-            image: none;
-            width: 0px;
-            height: 0px;
-        }
-        QToolBar::separator {
-            background-color: %1;
-            width: 1.5px;
-            height: 18px;
-            margin: 3px 6px;
-        }
-        QToolButton {
-            background-color: %3;
-            color: %4;
-            border: 1.5px solid %5;
-            border-radius: 8px;
-            padding: 4px 7px;
-            margin: 1px 2px;
-        }
-        QToolButton[popupMode="1"] {
-            padding-right: 17px;
-        }
-        QToolButton::menu-button {
-            border-left: 1.5px solid %5;
-            border-top-right-radius: 7px;
-            border-bottom-right-radius: 7px;
-            width: 14px;
-        }
-        QToolButton:hover {
-            background-color: %6;
-            border: 1.5px solid %7;
-            color: %4;
-        }
-        QToolButton:checked {
-            background-color: %15;
-            border: 1.5px solid %7;
-            color: %16;
-        }
-        QToolButton:pressed {
-            background-color: %8;
-            border: 1.5px solid %7;
-            color: %9;
-        }
-        QToolButton:disabled {
-            background-color: %10;
-            border: 1.5px solid %11;
-            color: %12;
-        }
-        QToolButton#m4DockBtn {
-            background-color: %3;
-            color: %4;
-            border: 1px solid %5;
-            border-radius: 6px;
-            padding: 1px 6px;
-            margin: 0px 2px;
-            min-width: 22px;
-            min-height: 20px;
-            font-weight: 600;
-        }
-        QToolButton#m4DockBtn:hover {
-            background-color: %6;
-            border: 1px solid %7;
-        }
-        QWidget#m4DockHeader {
-            background-color: %17;
-            border-bottom: 1.5px solid %1;
-            border-top-left-radius: 6px;
-            border-top-right-radius: 6px;
-        }
-        QLabel#m4DockTitle {
-            color: %7;
-            font-weight: 700;
-            letter-spacing: 0.8px;
-            padding-left: 4px;
-        }
-        QPushButton {
-            background-color: %3;
-            color: %4;
-            border: 1.5px solid %5;
-            border-radius: 8px;
-            padding: 5px 14px;
-            min-height: 20px;
-        }
-        QPushButton:default {
-            border: 2px solid %7;
-            font-weight: 600;
-        }
-        QPushButton:hover {
-            background-color: %6;
-            border: 1.5px solid %7;
-        }
-        QPushButton:checked {
-            background-color: %15;
-            border: 1.5px solid %7;
-            color: %16;
-        }
-        QPushButton:pressed {
-            background-color: %8;
-            border: 1.5px solid %7;
-            color: %9;
-        }
-        QPushButton:disabled {
-            background-color: %10;
-            border: 1.5px solid %11;
-            color: %12;
-        }
-        QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QFontComboBox {
-            background-color: %13;
-            color: %4;
-            border: 1.5px solid %5;
-            border-radius: 8px;
-            padding: 4px 10px;
-            min-height: 22px;
-        }
-        QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QFontComboBox:focus {
-            border: 1.5px solid %7;
+            background-color: %19;
         }
         QMenuBar {
             background-color: %2;
             color: %4;
             border-bottom: 1px solid %1;
             padding: 1px 4px;
+            font-size: %18px;
         }
         QMenuBar::item {
             background: transparent;
             border: 1px solid transparent;
-            border-radius: 6px;
+            border-radius: 5px;
             padding: 2px 7px;
             margin: 1px 1px;
         }
         QMenuBar::item:selected, QMenuBar::item:pressed {
             background-color: %6;
-            border: 1px solid %7;
+            border: 1px solid transparent;
             color: %4;
         }
         QMenu {
             background-color: %14;
             color: %4;
-            border: 1.5px solid %5;
-            border-radius: 7px;
-            padding: 2px;
+            border: 1px solid %5;
+            border-radius: 6px;
+            padding: 3px;
             font-size: %18px;
         }
         QMenu::item {
             border-radius: 4px;
-            padding: 1px 12px 1px 6px;
+            padding: 2px 14px 2px 7px;
             margin: 0px 1px;
         }
         QMenu::item:selected {
@@ -1685,76 +1593,297 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
         QMenu::separator {
             height: 1px;
             background-color: %1;
-            margin: 2px 6px;
+            margin: 3px 6px;
         }
-        QTabWidget::pane {
-            border: 1.5px solid %1;
-            border-radius: 8px;
-            background-color: %13;
+        QToolBar {
+            spacing: 1px;
+            padding: 2px 5px;
+            border: none;
+            border-bottom: 1px solid %1;
+            background-color: %2;
         }
-        QTabBar::tab {
+        QToolBar::handle {
+            image: none;
+            width: 0px;
+            height: 0px;
+        }
+        QToolBar::separator {
+            background-color: %1;
+            width: 1px;
+            height: 14px;
+            margin: 5px 5px;
+        }
+        QToolButton {
+            background-color: transparent;
+            color: %4;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            padding: 2px;
+            margin: 0px;
+        }
+        QToolButton[popupMode="1"] {
+            padding-right: 13px;
+        }
+        QToolButton::menu-button {
+            border-left: 1px solid transparent;
+            border-top-right-radius: 4px;
+            border-bottom-right-radius: 4px;
+            width: 11px;
+        }
+        QToolButton:hover {
+            background-color: %6;
+            border: 1px solid transparent;
+            color: %4;
+        }
+        QToolButton:checked {
+            background-color: %15;
+            border: 1px solid transparent;
+            color: %16;
+        }
+        QToolButton:pressed {
+            background-color: %8;
+            border: 1px solid transparent;
+            color: %9;
+        }
+        QToolButton:disabled {
+            background-color: transparent;
+            border: 1px solid transparent;
+            color: %12;
+        }
+        QToolButton[m4Tier="primary"] {
+            background-color: %20;
+            border: 1px solid %21;
+            border-radius: 5px;
+            padding: 3px 5px;
+            margin: 0px 1px;
+        }
+        QToolButton[m4Tier="primary"]:hover {
+            background-color: %15;
+            border: 1px solid %7;
+            color: %16;
+        }
+        QToolButton[m4Tier="primary"]:pressed {
+            background-color: %8;
+            border: 1px solid %7;
+            color: %9;
+        }
+        QToolButton[m4Tier="primary"]:disabled {
+            background-color: transparent;
+            border: 1px solid transparent;
+            color: %12;
+        }
+        QToolButton[m4Tier="secondary"] {
+            padding: 2px 3px;
+            margin: 0px;
+        }
+        QToolButton[m4Tier="micro"] {
+            padding: 1px 2px;
+            margin: 0px;
+            border-radius: 4px;
+        }
+        QToolButton#m4PanelToggleBtn {
+            background-color: transparent;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            padding: 2px;
+            margin: 0px 1px;
+        }
+        QToolButton#m4PanelToggleBtn:hover {
+            background-color: %6;
+        }
+        QToolButton#m4PanelToggleBtn:checked {
+            background-color: %6;
+            border: 1px solid %1;
+        }
+        QComboBox#m4CompilerCombo {
             background-color: %3;
             color: %4;
-            border: 1.5px solid %5;
-            padding: 6px 13px;
+            border: 1px solid %5;
+            border-radius: 5px;
+            padding: 1px 8px;
+            min-height: 20px;
+            max-height: 23px;
+            font-size: %22px;
+        }
+        QComboBox#m4CompilerCombo:hover, QComboBox#m4CompilerCombo:focus {
+            border: 1px solid %7;
+        }
+        QToolButton#m4DockBtn {
+            background-color: transparent;
+            color: %23;
+            border: none;
+            border-radius: 4px;
+            padding: 0px;
+            margin: 0px 1px;
+            min-width: 18px;
+            max-width: 18px;
+            min-height: 18px;
+            max-height: 18px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        QToolButton#m4DockBtn:hover {
+            background-color: %6;
+            color: %4;
+        }
+        QWidget#m4DockHeader {
+            background-color: %17;
+            border-bottom: 1px solid %1;
+            min-height: 23px;
+            max-height: 25px;
+        }
+        QLabel#m4DockTitle {
+            color: %23;
+            font-size: %22px;
+            font-weight: 600;
+            padding-left: 2px;
+        }
+        QPushButton {
+            background-color: %3;
+            color: %4;
+            border: 1px solid %5;
+            border-radius: 6px;
+            padding: 4px 12px;
+            min-height: 20px;
+        }
+        QPushButton:default {
+            background-color: %8;
+            color: %9;
+            border: 1px solid %7;
+            font-weight: 600;
+        }
+        QPushButton:hover {
+            background-color: %6;
+            border: 1px solid %7;
+        }
+        QPushButton:checked {
+            background-color: %15;
+            border: 1px solid %7;
+            color: %16;
+        }
+        QPushButton:pressed {
+            background-color: %8;
+            border: 1px solid %7;
+            color: %9;
+        }
+        QPushButton:disabled {
+            background-color: %10;
+            border: 1px solid %11;
+            color: %12;
+        }
+        QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QFontComboBox {
+            background-color: %13;
+            color: %4;
+            border: 1px solid %5;
+            border-radius: 5px;
+            padding: 2px 8px;
+            min-height: 20px;
+        }
+        QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QFontComboBox:focus {
+            border: 1px solid %7;
+        }
+        QTabWidget::pane {
+            border: 1px solid %1;
+            border-radius: 0px;
+            background-color: %13;
+        }
+        QTabBar {
+            background-color: %2;
+        }
+        QTabBar::tab {
+            background-color: transparent;
+            color: %23;
+            border: none;
+            padding: 4px 10px;
         }
         QTabBar::tab:top {
-            border-bottom: none;
-            border-top-left-radius: 8px;
-            border-top-right-radius: 8px;
-            margin-right: 3px;
-            margin-top: 2px;
-            padding: 5px 10px 5px 12px;
+            border-bottom: 2px solid transparent;
+            border-right: 1px solid %1;
+            border-radius: 0px;
+            margin: 0px;
+            padding: 5px 8px 5px 10px;
+        }
+        QTabBar::tab:top:hover {
+            background-color: %6;
+            color: %4;
+        }
+        QTabBar::tab:top:selected {
+            background-color: %13;
+            color: %4;
+            border-bottom: 2.5px solid %19;
+            font-weight: 600;
         }
         QTabBar::tab:bottom {
-            border-top: none;
-            border-bottom-left-radius: 8px;
-            border-bottom-right-radius: 8px;
-            margin-right: 3px;
-            margin-bottom: 2px;
-            padding: 5px 12px;
+            border-bottom: 2px solid transparent;
+            border-radius: 0px;
+            margin: 0px 1px;
+            padding: 3px 9px;
+            font-size: %22px;
+        }
+        QTabBar::tab:bottom:hover {
+            background-color: %6;
+            color: %4;
+        }
+        QTabBar::tab:bottom:selected {
+            background-color: %15;
+            color: %4;
+            border-bottom: 2px solid %19;
+            font-weight: 600;
         }
         QTabBar::tab:left {
-            border-right: none;
-            border-top-left-radius: 8px;
-            border-bottom-left-radius: 8px;
-            margin-bottom: 2px;
-            margin-left: 2px;
-            padding: 6px 5px;
+            border-left: 2.5px solid transparent;
+            border-radius: 4px;
+            margin: 2px 3px 2px 1px;
+            padding: 7px 6px;
+            min-width: 18px;
+            min-height: 20px;
+            font-size: %22px;
+        }
+        QTabBar::tab:left:hover {
+            background-color: %6;
+            color: %4;
+        }
+        QTabBar::tab:left:selected {
+            background-color: %15;
+            color: %4;
+            border-left: 2.5px solid %19;
+            font-weight: 600;
         }
         QTabBar::tab:right {
-            border-left: none;
-            border-top-right-radius: 8px;
-            border-bottom-right-radius: 8px;
-            margin-bottom: 2px;
-            margin-right: 2px;
-            padding: 6px 5px;
+            border-right: 2.5px solid transparent;
+            border-radius: 4px;
+            margin: 2px 1px 2px 3px;
+            padding: 7px 6px;
+            min-width: 18px;
+            min-height: 20px;
+            font-size: %22px;
         }
-        QTabBar::tab:hover {
+        QTabBar::tab:right:hover {
             background-color: %6;
-            border-color: %7;
+            color: %4;
         }
-        QTabBar::tab:selected {
-            background-color: %13;
-            border-color: %7;
+        QTabBar::tab:right:selected {
+            background-color: %15;
+            color: %4;
+            border-right: 2.5px solid %19;
             font-weight: 600;
         }
         QGroupBox {
-            border: 1.5px solid %5;
-            border-radius: 10px;
-            margin-top: 12px;
-            padding: 10px 8px 8px 8px;
+            border: 1px solid %5;
+            border-radius: 6px;
+            margin-top: 10px;
+            padding: 8px 8px 6px 8px;
         }
         QGroupBox::title {
             subcontrol-origin: margin;
-            left: 12px;
-            padding: 0 6px;
+            left: 10px;
+            padding: 0 5px;
             color: %7;
             font-weight: 600;
         }
         QTreeView, QListView, QTableView, QPlainTextEdit, QTextEdit {
-            border: 1.5px solid %1;
-            border-radius: 8px;
+            border: 1px solid %1;
+            border-radius: 4px;
         }
         QTabWidget::pane QTreeView,
         QTabWidget::pane QListView,
@@ -1762,88 +1891,97 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
         QTabWidget::pane QPlainTextEdit,
         QTabWidget::pane QTextEdit {
             border: none;
-            border-radius: 6px;
+            border-radius: 0px;
         }
         QHeaderView::section {
-            background-color: %3;
-            color: %4;
-            border: 1px solid %5;
-            border-radius: 5px;
-            padding: 4px 8px;
-            margin: 1px;
+            background-color: %17;
+            color: %23;
+            border: none;
+            border-bottom: 1px solid %1;
+            border-right: 1px solid %1;
+            border-radius: 0px;
+            padding: 3px 8px;
+            margin: 0px;
+            font-size: %22px;
             font-weight: 600;
         }
         QStatusBar {
-            border-top: 1.5px solid %1;
+            border-top: 1px solid %1;
             background-color: %2;
-            padding: 2px 6px;
+            color: %23;
+            padding: 0px 6px;
+            min-height: 21px;
+            font-size: %22px;
         }
         QStatusBar::item {
             border: none;
         }
         QLabel#m4StatusPill {
-            background-color: %3;
+            background-color: transparent;
+            color: %23;
+            border: none;
+            border-radius: 4px;
+            padding: 1px 6px;
+            margin: 0px 1px;
+            font-size: %22px;
+        }
+        QLabel#m4StatusPill:hover {
+            background-color: %6;
             color: %4;
-            border: 1px solid %5;
-            border-radius: 6px;
-            padding: 2px 9px;
-            margin: 1px 3px;
         }
         QSplitter::handle {
             background-color: %1;
-            border-radius: 2px;
         }
         QToolTip {
             background-color: %14;
             color: %4;
-            border: 1.5px solid %7;
-            border-radius: 7px;
-            padding: 5px 9px;
-        }
-        QScrollBar:vertical {
-            background: %2;
-            width: 11px;
-            margin: 2px;
-            border-radius: 5px;
-        }
-        QScrollBar::handle:vertical {
-            background: %3;
             border: 1px solid %5;
             border-radius: 5px;
+            padding: 4px 8px;
+            font-size: %22px;
+        }
+        QScrollBar:vertical {
+            background: transparent;
+            width: 8px;
+            margin: 1px;
+            border: none;
+        }
+        QScrollBar::handle:vertical {
+            background: %24;
+            border: none;
+            border-radius: 4px;
             min-height: 24px;
         }
         QScrollBar::handle:vertical:hover {
-            background: %6;
-            border-color: %7;
+            background: %25;
         }
         QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
             height: 0px;
         }
         QScrollBar:horizontal {
-            background: %2;
-            height: 11px;
-            margin: 2px;
-            border-radius: 5px;
+            background: transparent;
+            height: 8px;
+            margin: 1px;
+            border: none;
         }
         QScrollBar::handle:horizontal {
-            background: %3;
-            border: 1px solid %5;
-            border-radius: 5px;
+            background: %24;
+            border: none;
+            border-radius: 4px;
             min-width: 24px;
         }
         QScrollBar::handle:horizontal:hover {
-            background: %6;
-            border-color: %7;
+            background: %25;
         }
         QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
             width: 0px;
         }
     )")
-        .arg(panelBorder.name())       // %1
+        .arg(hairline.name())          // %1
         .arg(win.name())               // %2
-        .arg(btnBg.name())             // %3
+        .arg(surfaceBg.name())         // %3
         .arg(txt.name())               // %4
-        .arg(btnBorder.name())         // %5
+        .arg(ctrlBorder.name())        // %5
         .arg(hoverBg.name())           // %6
         .arg(hoverBorder.name())       // %7
         .arg(pressedBg.name())         // %8
@@ -1856,7 +1994,14 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
         .arg(checkedBg.name())         // %15
         .arg(checkedTxt.name())        // %16
         .arg(headerBg.name())          // %17
-        .arg(menuFontPx);              // %18
+        .arg(menuFontPx)               // %18
+        .arg(accentBar.name())         // %19
+        .arg(primaryBg.name())         // %20
+        .arg(primaryBorder.name())     // %21
+        .arg(compactFontPx)            // %22
+        .arg(mutedTxt.name())          // %23
+        .arg(scrollThumb.name())       // %24
+        .arg(scrollThumbHover.name()); // %25
 
     if (mAppliedStyleSheet != qss) {
         mAppliedStyleSheet = qss;
@@ -1864,20 +2009,257 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
     }
 }
 
-void MainWindow::initModernDocksAndToolbars()
+static QIcon m4MakePanelToggleIcon(bool isLeftSidebar, const QColor &strokeColor, const QColor &accentColor)
 {
-    // Remove cluttered drag grip dots from toolbars for a cleaner modern IDE header
+    auto renderState = [isLeftSidebar](const QColor &outline, const QColor &fillPane) -> QPixmap {
+        const qreal dpr = 2.0;
+        const int sz = 16;
+        QPixmap pm(int(sz * dpr), int(sz * dpr));
+        pm.setDevicePixelRatio(dpr);
+        pm.fill(Qt::transparent);
+
+        QPainter p(&pm);
+        p.setRenderHint(QPainter::Antialiasing, true);
+
+        QRectF outer(1.5, 2.0, 13.0, 12.0);
+        if (fillPane.isValid()) {
+            p.setPen(Qt::NoPen);
+            p.setBrush(fillPane);
+            if (isLeftSidebar) {
+                p.drawRoundedRect(QRectF(2.0, 2.5, 4.2, 11.0), 1.5, 1.5);
+            } else {
+                p.drawRoundedRect(QRectF(2.0, 9.5, 12.0, 4.0), 1.5, 1.5);
+            }
+        }
+
+        QPen pen(outline, 1.35);
+        pen.setJoinStyle(Qt::RoundJoin);
+        p.setPen(pen);
+        p.setBrush(Qt::NoBrush);
+        p.drawRoundedRect(outer, 2.2, 2.2);
+
+        if (isLeftSidebar) {
+            p.drawLine(QPointF(6.2, 2.5), QPointF(6.2, 13.5));
+        } else {
+            p.drawLine(QPointF(2.0, 9.5), QPointF(14.0, 9.5));
+        }
+        return pm;
+    };
+
+    QColor activeFill = accentColor;
+    activeFill.setAlpha(155);
+    QIcon icon;
+    icon.addPixmap(renderState(strokeColor, QColor()), QIcon::Normal, QIcon::Off);
+    icon.addPixmap(renderState(accentColor, activeFill), QIcon::Normal, QIcon::On);
+    return icon;
+}
+
+void MainWindow::updateJetBrainsChromeIcons(const std::shared_ptr<AppTheme> &appTheme)
+{
+    if (!appTheme)
+        return;
+    const QPalette pal = appTheme->palette();
+    const QColor win = pal.color(QPalette::Window);
+    const QColor txt = pal.color(QPalette::WindowText);
+    const QColor accent = (appTheme->name().compare("m4", Qt::CaseInsensitive) == 0)
+        ? QColor("#60a5fa")
+        : pal.color(QPalette::Highlight);
+    const QColor muted = m4MixColor(txt, win, 0.25);
+
+    if (mToggleExplorerDockAction)
+        mToggleExplorerDockAction->setIcon(m4MakePanelToggleIcon(true, muted, accent));
+    if (mToggleMessagesDockAction)
+        mToggleMessagesDockAction->setIcon(m4MakePanelToggleIcon(false, muted, accent));
+}
+
+void MainWindow::applyJetBrainsToolbarHierarchy()
+{
+    auto styleActionBtn = [](QToolBar *bar, QAction *act, const char *tier, int iconPx, int boxW, int boxH) {
+        if (!bar || !act)
+            return;
+        if (auto *btn = qobject_cast<QToolButton*>(bar->widgetForAction(act))) {
+            btn->setProperty("m4Tier", QString::fromLatin1(tier));
+            btn->setIconSize(QSize(iconPx, iconPx));
+            btn->setFixedSize(boxW, boxH);
+            btn->style()->unpolish(btn);
+            btn->style()->polish(btn);
+        }
+    };
+
     const QList<QToolBar*> bars = {
         ui->toolbarMain,
         ui->toolbarCode,
+        ui->toolbarCompilerSet,
         ui->toolbarCompile,
-        ui->toolbarDebug,
-        ui->toolbarCompilerSet
+        ui->toolbarDebug
+    };
+    for (QToolBar *bar : bars) {
+        if (bar)
+            bar->setIconSize(QSize(14, 14));
+    }
+
+    // Compact secondary file & navigation actions
+    styleActionBtn(ui->toolbarMain, ui->actionNew, "secondary", 14, 24, 24);
+    styleActionBtn(ui->toolbarMain, ui->actionOpen, "secondary", 14, 24, 24);
+    styleActionBtn(ui->toolbarMain, ui->actionSave, "secondary", 14, 24, 24);
+    // Least-frequent file actions kept extra small
+    styleActionBtn(ui->toolbarMain, ui->actionSaveAs, "micro", 12, 20, 22);
+    styleActionBtn(ui->toolbarMain, ui->actionSaveAll, "micro", 12, 20, 22);
+
+    styleActionBtn(ui->toolbarCode, ui->actionBack, "secondary", 13, 22, 24);
+    styleActionBtn(ui->toolbarCode, ui->actionForward, "secondary", 13, 22, 24);
+    styleActionBtn(ui->toolbarCode, ui->actionReformat_Code, "micro", 12, 20, 22);
+
+    styleActionBtn(ui->toolbarCompilerSet, ui->actionCompiler_Options, "micro", 13, 22, 23);
+
+    // JetBrains Run-Widget primary actions: Compile, Run, Debug, Stop
+    styleActionBtn(ui->toolbarCompile, ui->actionCompile, "primary", 15, 28, 25);
+    styleActionBtn(ui->toolbarCompile, ui->actionRun, "primary", 15, 28, 25);
+    styleActionBtn(ui->toolbarCompile, ui->actionRebuild, "micro", 12, 21, 22);
+    styleActionBtn(ui->toolbarCompile, ui->actionRun_Parameters, "micro", 12, 21, 22);
+
+    styleActionBtn(ui->toolbarDebug, ui->actionDebug, "primary", 15, 28, 25);
+    styleActionBtn(ui->toolbarDebug, ui->actionStop_Execution, "secondary", 13, 23, 24);
+    styleActionBtn(ui->toolbarDebug, ui->actionAdd_Watch, "micro", 12, 20, 22);
+
+    for (QAction *wrapperAct : mDebugStepToolbarActions) {
+        if (auto *btn = qobject_cast<QToolButton*>(ui->toolbarDebug->widgetForAction(wrapperAct))) {
+            btn->setProperty("m4Tier", QStringLiteral("micro"));
+            btn->setIconSize(QSize(13, 13));
+            btn->setFixedSize(22, 22);
+            btn->style()->unpolish(btn);
+            btn->style()->polish(btn);
+        }
+    }
+
+    if (mBtnToggleExplorer) {
+        mBtnToggleExplorer->setIconSize(QSize(14, 14));
+        mBtnToggleExplorer->setFixedSize(24, 24);
+    }
+    if (mBtnToggleMessages) {
+        mBtnToggleMessages->setIconSize(QSize(14, 14));
+        mBtnToggleMessages->setFixedSize(24, 24);
+    }
+
+    // Compact icons inside Explorer / Messages / Problem Set sub-toolbars
+    const QSize subIconSize(13, 13);
+    const QSize explorerStripeIconSize(16, 16);
+    const QSize dockTabIconSize(13, 13);
+    const QSize editorTabIconSize(14, 14);
+    auto shrinkSubButtons = [&subIconSize](QWidget *parent) {
+        if (!parent)
+            return;
+        for (QToolButton *btn : parent->findChildren<QToolButton*>()) {
+            btn->setProperty("m4Tier", QStringLiteral("micro"));
+            btn->setIconSize(subIconSize);
+            btn->setFixedSize(22, 22);
+        }
+    };
+    shrinkSubButtons(mClassBrowserToolbar);
+    shrinkSubButtons(ui->panelFiles);
+    shrinkSubButtons(ui->tabProblemSet);
+    shrinkSubButtons(ui->panelProblemCaseInfo);
+
+    ui->tabExplorer->setIconSize(explorerStripeIconSize);
+    ui->tabMessages->setIconSize(dockTabIconSize);
+    ui->EditorTabsLeft->setIconSize(editorTabIconSize);
+    ui->EditorTabsRight->setIconSize(editorTabIconSize);
+    applyJetBrainsExplorerStripe();
+}
+
+void MainWindow::applyJetBrainsExplorerStripe()
+{
+    if (!ui->tabExplorer)
+        return;
+    ui->tabExplorer->setUsesScrollButtons(false);
+    for (int i = 0; i < ui->tabExplorer->count(); ++i) {
+        QWidget *w = ui->tabExplorer->widget(i);
+        QString title;
+        if (mTabInfosData.contains(w) && !mTabInfosData[w]->text.isEmpty()) {
+            title = mTabInfosData[w]->text;
+        } else {
+            title = ui->tabExplorer->tabText(i);
+            if (!title.isEmpty() && mTabInfosData.contains(w))
+                mTabInfosData[w]->text = title;
+        }
+        if (!title.isEmpty())
+            ui->tabExplorer->setTabToolTip(i, title);
+        ui->tabExplorer->setTabText(i, QString());
+    }
+    updateExplorerHeaderTitle();
+}
+
+void MainWindow::updateExplorerHeaderTitle()
+{
+    if (!mLblExplorerTitle || !ui->tabExplorer)
+        return;
+    QWidget *cur = ui->tabExplorer->currentWidget();
+    QString title = tr("Explorer");
+    if (cur && mTabInfosData.contains(cur) && !mTabInfosData[cur]->text.isEmpty()) {
+        title = mTabInfosData[cur]->text;
+    } else if (ui->tabExplorer->currentIndex() >= 0) {
+        const QString tip = ui->tabExplorer->tabToolTip(ui->tabExplorer->currentIndex());
+        if (!tip.isEmpty())
+            title = tip;
+    }
+    mLblExplorerTitle->setText(title);
+}
+
+void MainWindow::syncDebugToolbarVisibility(bool debugging)
+{
+    for (QAction *wrapperAct : mDebugStepToolbarActions) {
+        if (!wrapperAct)
+            continue;
+        if (auto *btn = qobject_cast<QToolButton*>(ui->toolbarDebug->widgetForAction(wrapperAct))) {
+            if (btn->defaultAction() == ui->actionInterrupt) {
+                wrapperAct->setVisible(debugging && mDebugger && mDebugger->useDebugServer());
+                continue;
+            }
+        }
+        wrapperAct->setVisible(debugging);
+    }
+}
+
+void MainWindow::initModernDocksAndToolbars()
+{
+    // Arrange toolbars in clean JetBrains CLion flow:
+    // [Layout + File] [Nav] [Compiler Config Selector] [Build/Run] [Debug]
+    const QList<QToolBar*> bars = {
+        ui->toolbarMain,
+        ui->toolbarCode,
+        ui->toolbarCompilerSet,
+        ui->toolbarCompile,
+        ui->toolbarDebug
     };
     for (QToolBar *bar : bars) {
         if (bar) {
+            removeToolBar(bar);
+            addToolBar(Qt::TopToolBarArea, bar);
             bar->setMovable(false);
             bar->setFloatable(false);
+            bar->setVisible(true);
+        }
+    }
+
+    // Wrap debug stepping actions in toolbar-only buttons so idle disabled buttons
+    // don't clutter the top bar, while Execute menu actions always stay visible.
+    if (ui->toolbarDebug) {
+        const QList<QAction*> stepActs = {
+            ui->actionInterrupt,
+            ui->actionStep_Over,
+            ui->actionStep_Into,
+            ui->actionStep_Out,
+            ui->actionRun_To_Cursor,
+            ui->actionContinue
+        };
+        mDebugStepToolbarActions.clear();
+        for (QAction *act : stepActs) {
+            ui->toolbarDebug->removeAction(act);
+            auto *btn = new QToolButton(ui->toolbarDebug);
+            btn->setDefaultAction(act);
+            btn->setAutoRaise(true);
+            QAction *wrapper = ui->toolbarDebug->insertWidget(ui->actionStop_Execution, btn);
+            mDebugStepToolbarActions.append(wrapper);
         }
     }
 
@@ -1885,18 +2267,21 @@ void MainWindow::initModernDocksAndToolbars()
                                  const QString &collapseGlyph,
                                  const QString &collapseTip,
                                  const QString &hideTip,
+                                 QLabel **outTitleLabel,
                                  QToolButton **outCollapseBtn,
                                  std::function<void()> onCollapse,
                                  std::function<void()> onHide) -> QWidget* {
         QWidget *header = new QWidget(this);
         header->setObjectName("m4DockHeader");
         auto *lay = new QHBoxLayout(header);
-        lay->setContentsMargins(8, 4, 6, 4);
-        lay->setSpacing(4);
+        lay->setContentsMargins(8, 2, 4, 2);
+        lay->setSpacing(2);
 
         QLabel *lbl = new QLabel(titleText, header);
         lbl->setObjectName("m4DockTitle");
         lay->addWidget(lbl);
+        if (outTitleLabel)
+            *outTitleLabel = lbl;
         lay->addStretch(1);
 
         QToolButton *btnCollapse = new QToolButton(header);
@@ -1919,26 +2304,32 @@ void MainWindow::initModernDocksAndToolbars()
     };
 
     ui->dockExplorer->setTitleBarWidget(makeDockHeader(
-        tr("EXPLORER"),
+        tr("Explorer"),
         QString::fromUtf8("\u25C0"),
         tr("Collapse or expand Explorer sidebar"),
         tr("Hide Explorer sidebar (Ctrl+Alt+E)"),
+        &mLblExplorerTitle,
         &mBtnCollapseExplorer,
         [this]() { stretchExplorerPanel(ui->tabExplorer->isShrinked()); },
         [this]() { setExplorerPanelVisible(false); }
     ));
 
     ui->dockMessages->setTitleBarWidget(makeDockHeader(
-        tr("MESSAGES"),
+        tr("Messages"),
         QString::fromUtf8("\u25BC"),
         tr("Collapse or expand Messages panel"),
         tr("Hide Messages panel (Ctrl+Alt+M)"),
+        nullptr,
         &mBtnCollapseMessages,
         [this]() { stretchMessagesPanel(ui->tabMessages->isShrinked()); },
         [this]() { setMessagesPanelVisible(false); }
     ));
 
-    // One-click Explorer & Messages hide/show buttons in toolbar + View menu
+    connect(ui->tabExplorer, &QTabWidget::currentChanged, this, [this](int) {
+        updateExplorerHeaderTitle();
+    });
+
+    // Sleek JetBrains icon-only Explorer & Messages panel toggles (no bulky text pills)
     mToggleExplorerDockAction = new QAction(tr("Explorer"), this);
     mToggleExplorerDockAction->setCheckable(true);
     mToggleExplorerDockAction->setChecked(ui->dockExplorer->isVisible());
@@ -1960,15 +2351,17 @@ void MainWindow::initModernDocksAndToolbars()
     if (ui->toolbarMain) {
         QAction *firstAct = ui->toolbarMain->actions().isEmpty() ? nullptr : ui->toolbarMain->actions().first();
 
-        QToolButton *expBtn = new QToolButton(ui->toolbarMain);
-        expBtn->setDefaultAction(mToggleExplorerDockAction);
-        expBtn->setToolButtonStyle(Qt::ToolButtonTextOnly);
-        ui->toolbarMain->insertWidget(firstAct, expBtn);
+        mBtnToggleExplorer = new QToolButton(ui->toolbarMain);
+        mBtnToggleExplorer->setObjectName("m4PanelToggleBtn");
+        mBtnToggleExplorer->setDefaultAction(mToggleExplorerDockAction);
+        mBtnToggleExplorer->setToolButtonStyle(Qt::ToolButtonIconOnly);
+        ui->toolbarMain->insertWidget(firstAct, mBtnToggleExplorer);
 
-        QToolButton *msgBtn = new QToolButton(ui->toolbarMain);
-        msgBtn->setDefaultAction(mToggleMessagesDockAction);
-        msgBtn->setToolButtonStyle(Qt::ToolButtonTextOnly);
-        ui->toolbarMain->insertWidget(firstAct, msgBtn);
+        mBtnToggleMessages = new QToolButton(ui->toolbarMain);
+        mBtnToggleMessages->setObjectName("m4PanelToggleBtn");
+        mBtnToggleMessages->setDefaultAction(mToggleMessagesDockAction);
+        mBtnToggleMessages->setToolButtonStyle(Qt::ToolButtonIconOnly);
+        ui->toolbarMain->insertWidget(firstAct, mBtnToggleMessages);
 
         ui->toolbarMain->insertSeparator(firstAct);
     }
@@ -1977,6 +2370,8 @@ void MainWindow::initModernDocksAndToolbars()
     ui->actionToggle_Explorer_Panel->setText(tr("Show Explorer Sidebar"));
     ui->actionToggle_Messages_Panel->setCheckable(true);
     ui->actionToggle_Messages_Panel->setText(tr("Show Messages Panel"));
+    applyJetBrainsToolbarHierarchy();
+    syncDebugToolbarVisibility(mDebugger && mDebugger->executing());
     syncDockToggleActions();
 }
 
@@ -3071,10 +3466,11 @@ void MainWindow::updateActionIcons()
         }
     }
 
-    ui->tabExplorer->setIconSize(iconSize);
-    ui->tabMessages->setIconSize(iconSize);
-    ui->EditorTabsLeft->setIconSize(iconSize);
-    ui->EditorTabsRight->setIconSize(iconSize);
+    ui->tabExplorer->setIconSize(QSize(16, 16));
+    ui->tabMessages->setIconSize(QSize(13, 13));
+    ui->EditorTabsLeft->setIconSize(QSize(14, 14));
+    ui->EditorTabsRight->setIconSize(QSize(14, 14));
+    applyJetBrainsToolbarHierarchy();
 
     ui->actionNew->setIcon(mIconsManager->getIcon(IconsManager::ACTION_FILE_NEW));
     ui->actionNew_Project->setIcon(mIconsManager->getIcon(IconsManager::ACTION_PROJECT_NEW));
@@ -6297,6 +6693,7 @@ void MainWindow::disableDebugActions()
     ui->actionAdd_Watchpoint->setEnabled(false);
     ui->cbEvaluate->setEnabled(false);
     ui->cbMemoryAddress->setEnabled(false);
+    syncDebugToolbarVisibility(false);
     if (mCPUDialog) {
         mCPUDialog->updateButtonStates(false);
     }
@@ -6314,6 +6711,7 @@ void MainWindow::enableDebugActions()
     ui->actionAdd_Watchpoint->setEnabled(!mDebugger->inferiorRunning());
     ui->cbEvaluate->setEnabled(!mDebugger->inferiorRunning());
     ui->cbMemoryAddress->setEnabled(!mDebugger->inferiorRunning());
+    syncDebugToolbarVisibility(true);
     if (mCPUDialog) {
         mCPUDialog->updateButtonStates(true);
     }
@@ -8593,7 +8991,9 @@ void MainWindow::showHideInfosTab(QWidget *widget, bool show)
             if (mTabInfosData.contains(widget)) {
                 PTabWidgetInfo info = mTabInfosData[widget];
                 info->icon = ui->tabExplorer->tabIcon(idx);
-                info->text = ui->tabExplorer->tabText(idx);
+                const QString currentText = ui->tabExplorer->tabText(idx);
+                if (!currentText.isEmpty())
+                    info->text = currentText;
             }
 
             ui->tabExplorer->removeTab(idx);
@@ -8610,13 +9010,17 @@ void MainWindow::showHideInfosTab(QWidget *widget, bool show)
                     break;
                 }
             }
+            int addedIdx = -1;
             if (insert>=0) {
-                ui->tabExplorer->insertTab(insert, widget, info->icon, info->text);
+                addedIdx = ui->tabExplorer->insertTab(insert, widget, info->icon, QString());
             } else {
-                ui->tabExplorer->addTab(widget, info->icon, info->text);
+                addedIdx = ui->tabExplorer->addTab(widget, info->icon, QString());
             }
+            if (addedIdx >= 0 && !info->text.isEmpty())
+                ui->tabExplorer->setTabToolTip(addedIdx, info->text);
         }
     }
+    updateExplorerHeaderTitle();
 }
 
 void MainWindow::showHideMessagesTab(QWidget *widget, bool show)

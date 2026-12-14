@@ -715,7 +715,7 @@
       <a class="brand" href="#">
         <img src="logo.svg" alt="M4++ Logo" />
         <span>M4++</span>
-        <span class="ver-pill">v6.4.0</span>
+        <span class="ver-pill">v6.4.1</span>
       </a>
       <div class="nav-links">
         <a href="#downloads">Installers</a>
@@ -737,20 +737,20 @@
           <div class="eyebrow">Native C &amp; C++ Studio</div>
           <h1>Write, Compile &amp; Debug in <span class="accent">Sapphire Speed.</span></h1>
           <p class="hero-sub">
-            M4++ is a fast native C &amp; C++ IDE crafted with a bold royal-blue programming identity: <strong>25 built-in themes</strong> with instant (~150&nbsp;ms) cached theme switching, rounded bordered controls, hideable <code>Explorer</code> &amp; <code>Messages</code> dock panels, live GDB register diffing, and standalone zero-dependency installers.
+            M4++ is a fast native C &amp; C++ IDE crafted with a <strong>JetBrains-style New UI</strong> and bold royal-blue identity: a slim Run-Widget toolbar with compact tiered buttons, an icon-only left Tool Window Stripe, <strong>25 built-in themes</strong> with instant (~150&nbsp;ms) cached switching, hideable <code>Explorer</code> &amp; <code>Messages</code> panels, live GDB register diffing, and zero-dependency installers.
           </p>
           <div class="hero-actions">
             <a href="#downloads" id="hero-primary-dl" class="btn-primary">
-              <span>Download Installer (v6.4.0)</span>
+              <span>Download Installer (v6.4.1)</span>
             </a>
             <a href="userguide.htm" class="btn-secondary">
               <span>Open Interactive User Guide &amp; Tour</span>
             </a>
           </div>
           <div class="hero-badges">
+            <span class="badge">✨ JetBrains-Style Slim Toolbar &amp; Icon Stripe</span>
             <span class="badge">⚡ Fast Cached Theme Switching (~150 ms)</span>
             <span class="badge">🔵 Signature M4++ Sapphire &amp; 25 Themes</span>
-            <span class="badge">🧩 Hideable Explorer &amp; Messages Panels</span>
             <span class="badge">🖥️ Windows • Linux (.deb/.rpm) • macOS</span>
           </div>
         </div>
@@ -912,9 +912,14 @@
       </div>
       <div class="cards-2">
         <div class="card shot">
-          <h3>Signature M4++ Deep Sapphire Workbench</h3>
-          <p>Deep royal-sapphire theme, rounded bordered controls, hideable Explorer &amp; Messages panels, compact menus, and synced Windows 10/11 DWM titlebar.</p>
-          <img src="showcase_m4.png" alt="M4++ Deep Sapphire Workbench" />
+          <h3>M4++ Deep Sapphire — JetBrains-Style Workbench</h3>
+          <p>Slim Run-Widget toolbar, icon-only left Tool Window Stripe with dynamic panel titles, flat accent-underlined tabs, compact secondary buttons, and quiet borderless status bar.</p>
+          <img src="showcase_m4.png" alt="M4++ Deep Sapphire JetBrains-Style Workbench" />
+        </div>
+        <div class="card shot">
+          <h3>Dracula &amp; 25 Themes in JetBrains New UI</h3>
+          <p>Every theme — including Dracula, One Dark Pro, Tokyo Night, Catppuccin, Nord, Light, and High Contrast — adapts the full chrome, icon stripe, tabs, and OS titlebar live.</p>
+          <img src="showcase_jetbrains.png" alt="M4++ Dracula JetBrains-Style Workbench" />
         </div>
         <div class="card shot">
           <h3>Pure #000000 Electric-Blue High Contrast</h3>
@@ -922,13 +927,8 @@
           <img src="showcase_contrast.png" alt="M4++ High Contrast Mode" />
         </div>
         <div class="card shot">
-          <h3>Live GDB Disassembly &amp; Mutated Register Diff</h3>
-          <p>Tracks CPU register snapshots across single-steps and lights up changed registers in sapphire contrast.</p>
-          <img src="showcase_debugger.png" alt="M4++ Live GDB Disassembly & Register Diff" />
-        </div>
-        <div class="card shot">
           <h3>Deep-Sapphire 4-Step Setup Wizard</h3>
-          <p>Matching blue-glass graphical installer and uninstaller across Windows, Linux, and macOS.</p>
+          <p>Matching blue-glass graphical installer and uninstaller across Windows, Linux, and macOS with zero missing DLLs.</p>
           <img src="showcase_installer.png" alt="M4++ Setup Wizard" />
         </div>
       </div>
@@ -952,9 +952,9 @@
           <p>Collapse or completely hide the <code>Explorer</code> (<code>Ctrl+Alt+E</code>) and <code>Messages</code> (<code>Ctrl+Alt+M</code>) panels from their headers, toolbar pills, or the <code>View</code> menu.</p>
         </div>
         <div class="feat-card">
-          <div class="feat-icon">🔵</div>
-          <h3>Rounded Controls &amp; Crisp Borders</h3>
-          <p>Clearly defined button borders, compact proportional dropdown menus, and high-DPI vector SVG tab close buttons inset cleanly away from tab corners.</p>
+          <div class="feat-icon">✨</div>
+          <h3>JetBrains-Style Slim Chrome &amp; Icon Stripe</h3>
+          <p>Compact borderless toolbar icons, primary Run-Widget cluster beside the compiler selector, auto-hiding debug step controls when idle, icon-only left Tool Window Stripe, and flat accent-underlined tabs.</p>
         </div>
         <div class="feat-card">
           <div class="feat-icon">🛠️</div>
@@ -996,7 +996,7 @@
 
     <footer>
       <div>
-        <strong>M4++ v6.4.0</strong> • Deep-Sapphire C &amp; C++ Studio • Licensed under GNU GPL-2.0+
+        <strong>M4++ v6.4.1</strong> • Deep-Sapphire C &amp; C++ Studio • Licensed under GNU GPL-2.0+
       </div>
       <div style="display:flex;gap:20px;">
         <a href="userguide.htm">Full User Guide &amp; Tour</a>
@@ -1032,7 +1032,7 @@
       if (/Mac/i.test(plat) || /Mac OS/i.test(ua)) {
         document.getElementById("card-macos").classList.add("recommended");
         if (heroBtn) {
-          heroBtn.querySelector("span").textContent = "Download for macOS (v6.4.0)";
+          heroBtn.querySelector("span").textContent = "Download for macOS (v6.4.1)";
           heroBtn.href = repoUrl + "/releases/latest/download/M4++-macOS-Installer.command";
         }
       } else if (/Linux/i.test(plat) || /Linux/i.test(ua)) {
@@ -1095,7 +1095,7 @@
         tab.style.backgroundColor = t.edBg;
         tab.style.color = t.edFg;
         tab.style.borderColor = t.border;
-        document.getElementById("mock-title-text").textContent = "matrix_solver.cpp - M4++ 6.4.0 (Theme: " + t.name + ")";
+        document.getElementById("mock-title-text").textContent = "matrix_solver.cpp - M4++ 6.4.1 (Theme: " + t.name + ")";
 
         bar.querySelectorAll(".mock-pill").forEach(function (el) {
           el.style.borderColor = t.border;

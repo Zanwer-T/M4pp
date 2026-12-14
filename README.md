@@ -6,7 +6,7 @@
 
 **Modern Native C & C++ Studio, Parallel GCC Compiler & Live GDB Debugger**
 
-[![Version](https://img.shields.io/badge/version-6.4.0-2563eb?style=for-the-badge)](https://github.com/Zanwer-T/M4pp/releases/latest)
+[![Version](https://img.shields.io/badge/version-6.4.1-2563eb?style=for-the-badge)](https://github.com/Zanwer-T/M4pp/releases/latest)
 [![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-1d4ed8?style=for-the-badge)](#cross-platform-installers)
 [![Themes](https://img.shields.io/badge/themes-25%20Built--In-0284c7?style=for-the-badge)](#25-built-in-themes-settings--quick-change)
 [![License](https://img.shields.io/badge/license-GPL--2.0%2B-1e3a8a?style=for-the-badge)](LICENSE)
@@ -21,7 +21,7 @@
 
 **M4++** is a fast, native desktop C & C++ Integrated Development Environment built upon the official **Embarcadero Dev-C++** codebase and re-engineered with a **deep-sapphire blue crystal visual identity**. Carrying every architectural upgrade introduced in the ZT47 studio lineage into a majority-blue C/C++ workbench, M4++ delivers:
 
-- **Signature Majority-Blue Programming Logo & Rounded Modern UI** featuring a crisp royal-blue IDE window emblem with machined M4 silhouette & glowing `++`, rounded controls with clearly visible button borders, compact dropdown menus, vector tab close `×` buttons, and hideable Explorer & Messages dock panels (`Ctrl+Alt+E` / `Ctrl+Alt+M`).
+- **JetBrains-Style New UI & Signature Royal-Blue Identity** featuring a slim Run-Widget toolbar (compact tiered borderless buttons + auto-hiding idle debug steppers), icon-only left Tool Window Stripe with dynamic panel titles, flat accent-underlined tabs, ultra-slim borderless status bar, vector tab close `×` buttons, and hideable Explorer & Messages dock panels (`Ctrl+Alt+E` / `Ctrl+Alt+M`).
 - **25 Built-In Themes with Instant Cached Switching (~150 ms)** in Settings (`Tools → Options → Environment → Appearance`) & Quick Change Menu (`View → Theme`): **System**, **Light**, **Dark**, **High Contrast**, **M4++**, all **Top 10 Famous Themes** (*One Dark Pro*, *Dracula*, *Tokyo Night*, *Catppuccin*, *GitHub Theme*, *Gruvbox*, *Nord*, *Monokai Pro*, *Solarized*, *Night Owl*), and 10 Studio Presets.
 - **Native Theme-Synced Window Titlebars** via Windows 10/11 Win32 DWM (`DWMWA_USE_IMMERSIVE_DARK_MODE`, `DWMWA_CAPTION_COLOR`, `DWMWA_TEXT_COLOR`, `DWMWA_BORDER_COLOR`) plus Windows 11 Taskbar `SHGetPropertyStoreForWindow` icon & `AppUserModelID` binding.
 - **Live GDB Register Diff & Disassembly Inspector** highlighting mutated CPU registers (`*`) in sapphire blue on every single-step inside the CPU window.
@@ -90,11 +90,11 @@ chmod +x M4++-macOS-Installer.command
 
 ## Workbench Highlights
 
-| M4 Deep Sapphire Workbench & Live Execution Trace | Pure `#000000` Pitch-Black Electric-Blue High Contrast |
+| M4++ Deep Sapphire — JetBrains-Style Workbench | Dracula Theme — JetBrains-Style Workbench |
 | :---: | :---: |
-| ![M4 Deep Sapphire Workbench](docs/showcase_m4.png) | ![Pitch-Black High Contrast](docs/showcase_contrast.png) |
-| **Live GDB Disassembly & Mutated Register Diff** | **Cross-Platform Deep-Sapphire Setup Wizard** |
-| ![GDB Disassembly & Register Diff](docs/showcase_debugger.png) | ![Cross-Platform Setup Wizard](docs/showcase_installer.png) |
+| ![M4 Deep Sapphire Workbench](docs/showcase_m4.png) | ![Dracula JetBrains Workbench](docs/showcase_jetbrains.png) |
+| **Pure `#000000` Pitch-Black Electric-Blue High Contrast** | **Cross-Platform Deep-Sapphire Setup Wizard** |
+| ![Pitch-Black High Contrast](docs/showcase_contrast.png) | ![Cross-Platform Setup Wizard](docs/showcase_installer.png) |
 
 ---
 

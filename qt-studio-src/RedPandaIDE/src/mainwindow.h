@@ -1082,8 +1082,12 @@ private:
     QActionGroup *mQuickThemeGroup;
     QAction *mToggleExplorerDockAction;
     QAction *mToggleMessagesDockAction;
+    QToolButton *mBtnToggleExplorer;
+    QToolButton *mBtnToggleMessages;
     QToolButton *mBtnCollapseExplorer;
     QToolButton *mBtnCollapseMessages;
+    QLabel *mLblExplorerTitle;
+    QList<QAction*> mDebugStepToolbarActions;
     QString mAppliedStyleKey;
     QString mAppliedInterfaceFontKey;
     QString mAppliedCaseEditorFontKey;
@@ -1094,6 +1098,11 @@ private:
     void applyQuickTheme(const QString &themeKey);
     void applyThemeSettings(const std::shared_ptr<AppTheme> &appTheme, bool fullReload);
     void initModernDocksAndToolbars();
+    void applyJetBrainsToolbarHierarchy();
+    void applyJetBrainsExplorerStripe();
+    void updateExplorerHeaderTitle();
+    void updateJetBrainsChromeIcons(const std::shared_ptr<AppTheme> &appTheme);
+    void syncDebugToolbarVisibility(bool debugging);
     void setExplorerPanelVisible(bool visible);
     void setMessagesPanelVisible(bool visible);
     void syncDockToggleActions();
