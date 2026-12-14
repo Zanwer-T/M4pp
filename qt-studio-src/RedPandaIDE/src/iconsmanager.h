@@ -233,6 +233,7 @@ public:
 private:
     void updateMakeDisabledIconDarker(const QString& iconset);
     QString makeIconGroupCacheKey(const QString &group, const QString &iconSet, int size) const;
+    void cacheIconGroup(const QString &cacheKey, const QMap<IconName, PPixmap> &groupMap);
     void updateParserIcons(QMap<IconName,PPixmap> &iconPixmaps, const QString& iconSet, int size);
     QPixmap getPixmapForStatement(const QMap<IconName,PPixmap> &iconPixmaps, PStatement statement);
     PPixmap getPixmap(const QMap<IconName,PPixmap> &iconPixmaps, IconName iconName) const;

@@ -108,19 +108,32 @@ void CppParser::internalParse(const QString &fileName)
 {
     if (fileName.isEmpty() || shouldStopParsing())
         return;
-    QElapsedTimer timer;
-    timer.start();
     mPreprocessor->setScanOptions(true, true);
     CppPreprocessor::Session session;
     mPreprocessor->preprocess(session, fileName);
-    qint64 preprocessMs = timer.restart();
     if (shouldStopParsing())
         return;
+
+    // Free large preprocessor scratch buffers before tokenizing to avoid double-peak RAM
+    session.fileCache.clear();
+    session.fileCache.squeeze();
+    session.buffer.clear();
+    session.includeStack.clear();
+    session.branchResults.clear();
+    session.defines.clear();
+    session.defines.squeeze();
+    session.processed.clear();
+    session.processed.squeeze();
+    session.previousReplayRecords.clear();
+    session.previousReplayRecords.squeeze();
+    session.previousRootRecords.clear();
+    session.previousRootRecords.squeeze();
+    session.occurrenceCounts.clear();
+    session.occurrenceCounts.squeeze();
 
     CppTokenizer tokenizer;
     tokenizer.setStopRequestedHandler([this] { return shouldStopParsing(); });
     tokenizer.tokenize(session.result);
-    qint64 tokenizeMs = timer.restart();
     if (shouldStopParsing())
         return;
 
@@ -130,18 +143,25 @@ void CppParser::internalParse(const QString &fileName)
 #ifdef REDPANDA_PARSER_TEST
     mPreprocessedForTest = session.result;
     mTokenizerTokensForTest = tokenizer.tokens();
+#else
+    // Release preprocessed line list once tokenized (tokenizer holds its own lines)
+    session.result.clear();
+    session.result.squeeze();
 #endif
+
+    // Intern repeated file/ancestor QStrings so parsed statements share Qt COW buffers
+    QSet<QString> stringPool;
+    auto internStr = [&stringPool](const QString &s) -> QString {
+        if (s.isEmpty())
+            return s;
+        return *stringPool.insert(s);
+    };
+
     CppTokenCursor cursor(tokenizer);
     CppStatementBuilder builder(*mStatementList,
                                 evaluationOptions());
     const QHash<QString, QStringList> &ancestors = session.boundaryAncestors;
     collectPreprocessorStatements(tokenizer, ancestors);
-    qint64 parseDeclarationsMs = 0;
-    qint64 buildStatementsMs = 0;
-    QElapsedTimer stepTimer;
-    QHash<QString, qint64> declarationFileTimes;
-    QElapsedTimer declarationFileTimer;
-    declarationFileTimer.start();
     QHash<QString, int> occurrences;
     QString currentFile;
     QString currentAncestor;
@@ -150,11 +170,10 @@ void CppParser::internalParse(const QString &fileName)
             return;
         const CppTokenizer::Token &token = cursor.current();
         if (token.kind == CppTokenizer::TokenKind::FileBoundary) {
-            declarationFileTimes[currentFile] += declarationFileTimer.restart();
-            currentFile = token.fileName;
+            currentFile = internStr(token.fileName);
             int occurrence = occurrences.value(currentFile, 0);
             occurrences[currentFile] = occurrence + 1;
-            currentAncestor = ancestors.value(currentFile).value(occurrence);
+            currentAncestor = internStr(ancestors.value(currentFile).value(occurrence));
             cursor.advance();
             continue;
         }
@@ -166,40 +185,22 @@ void CppParser::internalParse(const QString &fileName)
         CppSyntaxParser parser(cursor, evaluationOptions(), [this] {
             return QString("__RED_PANDA_IDE__%1").arg(++mUniqId);
         });
-        stepTimer.start();
         if (parser.parseDeclaration(declaration)) {
-            parseDeclarationsMs += stepTimer.restart();
             if (shouldStopParsing())
                 return;
             StatementBuildContext context;
-            context.fileName = declaration.fileName.isEmpty() ? currentFile : declaration.fileName;
+            context.fileName = declaration.fileName.isEmpty()
+                    ? currentFile : internStr(declaration.fileName);
             context.boundaryAncestor = currentAncestor;
             context.fileInfo = mPreprocessor->findFileInfo(context.fileName).get();
             context.inProject = mProjectFiles.contains(context.fileName);
             context.inSystemHeader = !currentAncestor.isEmpty()
                     || ::isSystemHeaderFile(context.fileName, mPreprocessor->includePaths());
-            stepTimer.start();
             builder.build(declaration, context);
-            buildStatementsMs += stepTimer.restart();
             continue;
         }
         cursor.advance();
     }
-    declarationFileTimes[currentFile] += declarationFileTimer.restart();
-    QList<QPair<QString, qint64>> sortedTimes;
-    for (auto it = declarationFileTimes.constBegin(); it != declarationFileTimes.constEnd(); ++it)
-        sortedTimes.append(qMakePair(it.key(), it.value()));
-    std::sort(sortedTimes.begin(), sortedTimes.end(), [](const auto &left, const auto &right) {
-        return left.second > right.second;
-    });
-    for (int i = 0; i < qMin(10, sortedTimes.count()); ++i)
-        qWarning() << "PARSE_FILE_TIMING" << sortedTimes[i].first << sortedTimes[i].second;
-    qWarning() << "PARSE_TIMING" << fileName
-               << "preprocess" << preprocessMs
-               << "tokenize" << tokenizeMs
-               << "parseDeclarations" << parseDeclarationsMs
-               << "buildStatements" << buildStatementsMs
-               << "declarations" << timer.restart();
 }
 
 void CppParser::collectPreprocessorStatements(

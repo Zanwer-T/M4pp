@@ -159,6 +159,7 @@ public:
     void showCPUInfoDialog();
 
     void setFilesViewRoot(const QString& path, bool setOpenFolder=false);
+    void prepareLazyFilesViewRoot(const QString& path);
 
     void applySettings();
     void applyUISettings();
@@ -1080,14 +1081,24 @@ private:
 
     QMenu *mQuickThemeMenu;
     QActionGroup *mQuickThemeGroup;
+    QMenu *mMainHamburgerMenu;
+    QMenu *mMoreToolbarMenu;
+    QAction *mToggleMenuBarAction;
     QAction *mToggleExplorerDockAction;
     QAction *mToggleMessagesDockAction;
+    QToolButton *mBtnMainMenu;
+    QToolButton *mBtnMoreActions;
+    QToolButton *mBtnHeaderSearch;
+    QToolButton *mBtnHeaderSettings;
     QToolButton *mBtnToggleExplorer;
     QToolButton *mBtnToggleMessages;
     QToolButton *mBtnCollapseExplorer;
     QToolButton *mBtnCollapseMessages;
     QLabel *mLblExplorerTitle;
     QList<QAction*> mDebugStepToolbarActions;
+    QTimer *mMemoryTrimTimer;
+    QString mPendingFilesRoot;
+    bool mFilesViewInitialized;
     QString mAppliedStyleKey;
     QString mAppliedInterfaceFontKey;
     QString mAppliedCaseEditorFontKey;
@@ -1103,6 +1114,9 @@ private:
     void updateExplorerHeaderTitle();
     void updateJetBrainsChromeIcons(const std::shared_ptr<AppTheme> &appTheme);
     void syncDebugToolbarVisibility(bool debugging);
+    void ensureFilesViewInitialized();
+    void scheduleMemoryTrim(int delayMs = 1500);
+    void trimProcessMemory();
     void setExplorerPanelVisible(bool visible);
     void setMessagesPanelVisible(bool visible);
     void syncDockToggleActions();

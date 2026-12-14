@@ -137,6 +137,19 @@ void CppTokenizer::setTokens(const TokenList &tokens)
         mTokenList.last().fileName = source.fileName;
     }
     resolveUnmatchedPairs();
+    // Release the large joined source string and temporary pairing stacks immediately
+    // after tokenization; CppTokenCursor only reads mTokenList and mBufferLines.
+    mCurrent = nullptr;
+    mBuffer.clear();
+    mBuffer.squeeze();
+    mUnmatchedBraces.clear();
+    mUnmatchedBraces.squeeze();
+    mUnmatchedBrackets.clear();
+    mUnmatchedBrackets.squeeze();
+    mUnmatchedParentheses.clear();
+    mUnmatchedParentheses.squeeze();
+    mFileBoundaries.clear();
+    mFileBoundaries.squeeze();
 }
 
 CppTokenizer::TokenKind CppTokenizer::numberTokenKind(const QString &text)
@@ -220,6 +233,19 @@ void CppTokenizer::tokenize(const QStringList &buffer)
         }
     }
     resolveUnmatchedPairs();
+    // Release the large joined source string and temporary pairing stacks immediately
+    // after tokenization; CppTokenCursor only reads mTokenList and mBufferLines.
+    mCurrent = nullptr;
+    mBuffer.clear();
+    mBuffer.squeeze();
+    mUnmatchedBraces.clear();
+    mUnmatchedBraces.squeeze();
+    mUnmatchedBrackets.clear();
+    mUnmatchedBrackets.squeeze();
+    mUnmatchedParentheses.clear();
+    mUnmatchedParentheses.squeeze();
+    mFileBoundaries.clear();
+    mFileBoundaries.squeeze();
 }
 
 void CppTokenizer::addToken(QString text, TokenKind kind, const SourcePosition &position)

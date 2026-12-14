@@ -17,6 +17,8 @@
 #include "main.h"
 #include "utils/os.h"
 #include <QIcon>
+#include <QPixmapCache>
+#include <QThreadPool>
 
 #ifdef Q_OS_WIN
 static_assert(WM_APP_OPEN_FILE < 0xc000);
@@ -418,6 +420,10 @@ int main(int argc, char *argv[])
                                   e.reason(),
                                   QMessageBox::Ok);
         }
+        // Keep Qt pixmap cache and worker thread pool lean to minimize idle RAM
+        QPixmapCache::setCacheLimit(1536);
+        QThreadPool::globalInstance()->setExpiryTimeout(3000);
+
         // qDebug()<<"Load font";
         QFontDatabase::addApplicationFont(":/fonts/asciicontrol.ttf");
 
@@ -452,8 +458,9 @@ int main(int argc, char *argv[])
             mainWindow.newEditor();
         }
 
-        //reset default open folder
-        mainWindow.setFilesViewRoot(pSettings->environment().currentFolder());
+        // Lazily arm Files view root so QFileSystemModel doesn't scan Documents at startup
+        // unless the Files tab is actively visible
+        mainWindow.prepareLazyFilesViewRoot(pSettings->environment().currentFolder());
 
 #ifdef Q_OS_WIN
         WindowLogoutEventFilter filter;

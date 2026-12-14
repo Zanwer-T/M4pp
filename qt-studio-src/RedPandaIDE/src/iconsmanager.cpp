@@ -52,6 +52,22 @@ QString IconsManager::makeIconGroupCacheKey(const QString &group, const QString 
         .arg(dprPct);
 }
 
+void IconsManager::cacheIconGroup(const QString &cacheKey, const QMap<IconName, PPixmap> &groupMap)
+{
+    // Keep at most 2 cached icon sets per group (e.g. Dark + Light) so theme
+    // switching stays instant while bounding icon pixmap memory cleanly.
+    const QString prefix = cacheKey.section('|', 0, 0) + '|';
+    QStringList matchingKeys;
+    for (auto it = mIconGroupCache.constBegin(); it != mIconGroupCache.constEnd(); ++it) {
+        if (it.key().startsWith(prefix) && it.key() != cacheKey)
+            matchingKeys.append(it.key());
+    }
+    while (matchingKeys.size() >= 2) {
+        mIconGroupCache.remove(matchingKeys.takeFirst());
+    }
+    mIconGroupCache.insert(cacheKey, groupMap);
+}
+
 bool IconsManager::isActionIconsCurrent(const QString &iconSet, int size) const
 {
     return mLastActionIconKey == makeIconGroupCacheKey(QStringLiteral("actions"), iconSet, size);
@@ -82,7 +98,7 @@ void IconsManager::updateEditorGutterIcons(const QString& iconSet,int size)
     groupMap.insert(GUTTER_SYNTAX_WARNING,createSVGIcon(iconFolder+"syntaxwarning.svg",size,size));
     groupMap.insert(GUTTER_ACTIVEBREAKPOINT,createSVGIcon(iconFolder+"currentline.svg",size,size));
     groupMap.insert(GUTTER_BOOKMARK, createSVGIcon(iconFolder+"bookmark.svg",size,size));
-    mIconGroupCache.insert(cacheKey, groupMap);
+    cacheIconGroup(cacheKey, groupMap);
     for (auto mit = groupMap.constBegin(); mit != groupMap.constEnd(); ++mit)
         mIconPixmaps.insert(mit.key(), mit.value());
     mLastGutterIconKey = cacheKey;
@@ -108,7 +124,7 @@ void IconsManager::updateParserIcons(const QString &iconSet, int size)
     }
     QMap<IconName, PPixmap> groupMap;
     updateParserIcons(groupMap, iconSet, size);
-    mIconGroupCache.insert(cacheKey, groupMap);
+    cacheIconGroup(cacheKey, groupMap);
     for (auto mit = groupMap.constBegin(); mit != groupMap.constEnd(); ++mit)
         mIconPixmaps.insert(mit.key(), mit.value());
     mLastParserIconKey = cacheKey;
@@ -226,7 +242,7 @@ void IconsManager::updateActionIcons(const QString& iconSet, int size)
     groupMap.insert(ACTION_PROBLEM_FALIED, createSVGIcon(iconFolder+"08Problem-07Wrong.svg",size,size));
     groupMap.insert(ACTION_PROBLEM_TESTING, createSVGIcon(iconFolder+"08Problem-08Running.svg",size,size));
 
-    mIconGroupCache.insert(cacheKey, groupMap);
+    cacheIconGroup(cacheKey, groupMap);
     for (auto mit = groupMap.constBegin(); mit != groupMap.constEnd(); ++mit)
         mIconPixmaps.insert(mit.key(), mit.value());
     mLastActionIconKey = cacheKey;
@@ -282,7 +298,7 @@ void IconsManager::updateFileSystemIcons(const QString &iconSet, int size)
     groupMap.insert(FILESYSTEM_PROJECTFILE_VCS_STAGED, createSVGIcon(iconFolder+"projectfile-vcs-staged.svg",size,size));
     groupMap.insert(FILESYSTEM_HEADERS_FOLDER, createSVGIcon(iconFolder+"headerfolder.svg",size,size));
     groupMap.insert(FILESYSTEM_SOURCES_FOLDER, createSVGIcon(iconFolder+"sourcefolder.svg",size,size));
-    mIconGroupCache.insert(cacheKey, groupMap);
+    cacheIconGroup(cacheKey, groupMap);
     for (auto mit = groupMap.constBegin(); mit != groupMap.constEnd(); ++mit)
         mIconPixmaps.insert(mit.key(), mit.value());
     mLastFileSystemIconKey = cacheKey;
