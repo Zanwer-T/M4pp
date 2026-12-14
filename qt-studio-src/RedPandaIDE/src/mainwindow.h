@@ -1081,15 +1081,8 @@ private:
 
     QMenu *mQuickThemeMenu;
     QActionGroup *mQuickThemeGroup;
-    QMenu *mMainHamburgerMenu;
-    QMenu *mMoreToolbarMenu;
-    QAction *mToggleMenuBarAction;
     QAction *mToggleExplorerDockAction;
     QAction *mToggleMessagesDockAction;
-    QToolButton *mBtnMainMenu;
-    QToolButton *mBtnMoreActions;
-    QToolButton *mBtnHeaderSearch;
-    QToolButton *mBtnHeaderSettings;
     QToolButton *mBtnToggleExplorer;
     QToolButton *mBtnToggleMessages;
     QToolButton *mBtnCollapseExplorer;

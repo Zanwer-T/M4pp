@@ -53,7 +53,6 @@
 #include <QHBoxLayout>
 #include <QToolButton>
 #include <QPixmapCache>
-#include <QtMath>
 #include <functional>
 
 #include "mainwindow.h"
@@ -556,15 +555,8 @@ MainWindow::MainWindow(QWidget *parent)
     ui->actionDocument->setText(tr("Interactive User Guide"));
     mQuickThemeMenu = nullptr;
     mQuickThemeGroup = nullptr;
-    mMainHamburgerMenu = nullptr;
-    mMoreToolbarMenu = nullptr;
-    mToggleMenuBarAction = nullptr;
     mToggleExplorerDockAction = nullptr;
     mToggleMessagesDockAction = nullptr;
-    mBtnMainMenu = nullptr;
-    mBtnMoreActions = nullptr;
-    mBtnHeaderSearch = nullptr;
-    mBtnHeaderSettings = nullptr;
     mBtnToggleExplorer = nullptr;
     mBtnToggleMessages = nullptr;
     mBtnCollapseExplorer = nullptr;
@@ -1475,29 +1467,6 @@ static QColor m4MixColor(const QColor &a, const QColor &b, qreal t)
     );
 }
 
-static QColor m4IslandsOuterColor(const std::shared_ptr<AppTheme> &appTheme)
-{
-    const QPalette pal = appTheme->palette();
-    const QColor win = pal.color(QPalette::Window);
-    const QColor base = pal.color(QPalette::Base);
-    const QColor dark = pal.color(QPalette::Dark);
-    const QColor mid = pal.color(QPalette::Mid);
-    const bool isDark = (win.lightness() < 128);
-    const bool isM4 = (appTheme->name().compare("m4", Qt::CaseInsensitive) == 0);
-    const bool isContrast = (appTheme->name().compare("high_contrast", Qt::CaseInsensitive) == 0);
-
-    if (isContrast)
-        return QColor("#000000");
-    if (isM4)
-        return QColor("#040d1f");
-    if (isDark) {
-        if (dark.isValid() && dark.lightness() < win.lightness())
-            return dark;
-        return win.darker(122);
-    }
-    return m4MixColor(win, mid.isValid() ? mid : base.darker(115), 0.18);
-}
-
 void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &appTheme)
 {
     if (!appTheme)
@@ -1518,52 +1487,48 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
     const bool isM4 = (appTheme->name().compare("m4", Qt::CaseInsensitive) == 0);
     const bool isContrast = (appTheme->name().compare("high_contrast", Qt::CaseInsensitive) == 0);
 
-    // PyCharm 2025.3+ Islands UI surface hierarchy derived cleanly from any of the 25 themes
-    const QColor outerBg = m4IslandsOuterColor(appTheme);
-    const QColor islandBg = base;
-
-    const QColor islandBorder = isContrast
-        ? QColor("#38bdf8")
-        : (isM4
-            ? QColor("#18376e")
-            : (isDark ? m4MixColor(islandBg, txt, 0.09) : m4MixColor(outerBg, txt, 0.14)));
-
-    const QColor innerDivider = isContrast
-        ? QColor("#38bdf8")
-        : (isM4
-            ? QColor("#153060")
-            : (isDark ? m4MixColor(islandBg, txt, 0.07) : m4MixColor(islandBg, txt, 0.10)));
-
+    // JetBrains New UI surface & hairline hierarchy derived from the active theme
     const QColor surfaceBg = isContrast
         ? QColor("#06162a")
         : (isM4
             ? QColor("#0d2248")
-            : (isDark ? m4MixColor(islandBg, txt, 0.06) : m4MixColor(islandBg, outerBg, 0.35)));
+            : (isDark ? m4MixColor(win, txt, 0.06) : m4MixColor(base, win, 0.22)));
+
+    const QColor hairline = isContrast
+        ? QColor("#38bdf8")
+        : (isM4
+            ? QColor("#1b3f7d")
+            : (isDark ? m4MixColor(win, txt, 0.13) : m4MixColor(win, txt, 0.16)));
 
     const QColor ctrlBorder = isContrast
         ? QColor("#5ce1ff")
         : (isM4
-            ? QColor("#2958ab")
-            : (isDark ? m4MixColor(islandBg, txt, 0.18) : m4MixColor(outerBg, txt, 0.22)));
+            ? QColor("#2f64bd")
+            : (isDark ? m4MixColor(win, txt, 0.22) : m4MixColor(win, txt, 0.24)));
 
     const QColor hoverBg = isContrast
         ? QColor("#0c2b4f")
-        : (isDark ? m4MixColor(outerBg, txt, 0.10) : m4MixColor(outerBg, txt, 0.08));
+        : (isDark ? m4MixColor(win, txt, 0.11) : m4MixColor(win, txt, 0.08));
 
-    // PyCharm Islands soft floating active pill (like food.py in Catppuccin Mocha Islands)
-    const QColor pillActiveBg = isContrast
+    const QColor checkedBg = isContrast
         ? accent
-        : (isM4
-            ? QColor("#14346b")
-            : (isDark ? m4MixColor(islandBg, accent, 0.22) : m4MixColor(islandBg, accent, 0.14)));
+        : (isDark ? m4MixColor(win, accent, 0.26) : m4MixColor(win, accent, 0.16));
 
     const QColor checkedTxt = isContrast
         ? accentTxt
         : (isDark ? QColor("#ffffff") : txt);
 
-    const QColor runHoverBg = isDark
-        ? m4MixColor(outerBg, QColor("#22c55e"), 0.24)
-        : m4MixColor(outerBg, QColor("#16a34a"), 0.16);
+    const QColor primaryBg = isContrast
+        ? QColor("#0a2444")
+        : (isM4
+            ? QColor("#123066")
+            : (isDark ? m4MixColor(win, accent, 0.16) : m4MixColor(base, accent, 0.10)));
+
+    const QColor primaryBorder = isContrast
+        ? QColor("#5ce1ff")
+        : (isM4
+            ? QColor("#3b82f6")
+            : m4MixColor(hairline, accent, 0.42));
 
     const QColor accentBar = isContrast
         ? QColor("#5ce1ff")
@@ -1571,88 +1536,75 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
 
     const QColor hoverBorder = isM4 ? QColor("#60a5fa") : link;
     const QColor pressedBg = accent;
-    const QColor disabledBg = isDark ? m4MixColor(outerBg, surfaceBg, 0.35) : m4MixColor(outerBg, base, 0.35);
-    const QColor disabledBorder = m4MixColor(outerBg, ctrlBorder, 0.42);
-    const QColor menuBg = isDark ? m4MixColor(islandBg, alt, 0.55) : base;
-    const QColor headerBg = isDark ? m4MixColor(islandBg, txt, 0.03) : m4MixColor(islandBg, outerBg, 0.32);
+    const QColor disabledBg = isDark ? m4MixColor(win, surfaceBg, 0.35) : m4MixColor(win, base, 0.35);
+    const QColor disabledBorder = m4MixColor(win, ctrlBorder, 0.42);
+    const QColor menuBg = isDark ? m4MixColor(win, alt, 0.72) : base;
+    const QColor headerBg = isDark ? m4MixColor(win, base, 0.36) : m4MixColor(win, base, 0.50);
     const QColor mutedTxt = isContrast
         ? QColor("#7dd3fc")
-        : (isDark ? m4MixColor(txt, islandBg, 0.38) : m4MixColor(txt, islandBg, 0.44));
-    const QColor scrollThumb = isDark ? m4MixColor(islandBg, txt, 0.18) : m4MixColor(islandBg, txt, 0.24);
-    const QColor scrollThumbHover = isDark ? m4MixColor(islandBg, txt, 0.34) : m4MixColor(islandBg, txt, 0.40);
+        : (isDark ? m4MixColor(txt, win, 0.36) : m4MixColor(txt, win, 0.40));
+    const QColor scrollThumb = isDark ? m4MixColor(win, txt, 0.22) : m4MixColor(win, txt, 0.26);
+    const QColor scrollThumbHover = isDark ? m4MixColor(win, txt, 0.38) : m4MixColor(win, txt, 0.42);
 
     const int baseUiPx = pointToPixel(pSettings->environment().interfaceFontSize());
-    const int menuFontPx = qMax(11, qRound(baseUiPx * 0.85));
+    const int menuFontPx = qMax(11, qRound(baseUiPx * 0.84));
     const int compactFontPx = qMax(11, qRound(baseUiPx * 0.82));
 
     const QString qss = QStringLiteral(R"(
-        QMainWindow {
-            background-color: %2;
-        }
-        QWidget#centralwidget {
-            background-color: %2;
-        }
-        QWidget#EditorPanel {
-            background-color: %13;
-            border: 1px solid %1;
-            border-radius: 10px;
-        }
-        QDockWidget {
-            background-color: %2;
-            border: none;
-        }
         QMainWindow::separator {
-            background-color: %2;
-            width: 5px;
-            height: 5px;
+            background-color: %1;
+            width: 1px;
+            height: 1px;
         }
         QMainWindow::separator:hover {
-            background-color: %1;
+            background-color: %19;
         }
         QMenuBar {
             background-color: %2;
             color: %4;
-            border: none;
-            padding: 1px 6px;
+            border-bottom: 1px solid %1;
+            padding: 1px 4px;
             font-size: %18px;
         }
         QMenuBar::item {
             background: transparent;
-            border: none;
-            border-radius: 6px;
-            padding: 3px 8px;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            padding: 2px 7px;
             margin: 1px 1px;
         }
         QMenuBar::item:selected, QMenuBar::item:pressed {
             background-color: %6;
+            border: 1px solid transparent;
             color: %4;
         }
         QMenu {
             background-color: %14;
             color: %4;
             border: 1px solid %5;
-            border-radius: 8px;
-            padding: 4px;
+            border-radius: 6px;
+            padding: 3px;
             font-size: %18px;
         }
         QMenu::item {
-            border-radius: 5px;
-            padding: 3px 16px 3px 8px;
-            margin: 1px 1px;
+            border-radius: 4px;
+            padding: 2px 14px 2px 7px;
+            margin: 0px 1px;
         }
         QMenu::item:selected {
-            background-color: %15;
-            color: %16;
+            background-color: %8;
+            color: %9;
         }
         QMenu::separator {
             height: 1px;
-            background-color: %20;
-            margin: 4px 6px;
+            background-color: %1;
+            margin: 3px 6px;
         }
         QToolBar {
-            spacing: 2px;
-            padding: 3px 4px;
+            spacing: 1px;
+            padding: 2px 5px;
             border: none;
+            border-bottom: 1px solid %1;
             background-color: %2;
         }
         QToolBar::handle {
@@ -1661,109 +1613,111 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
             height: 0px;
         }
         QToolBar::separator {
-            background-color: %20;
+            background-color: %1;
             width: 1px;
             height: 14px;
-            margin: 6px 6px;
+            margin: 5px 5px;
         }
         QToolButton {
             background-color: transparent;
             color: %4;
-            border: none;
-            border-radius: 6px;
-            padding: 3px;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            padding: 2px;
             margin: 0px;
         }
-        QToolButton::menu-indicator {
-            image: none;
-            width: 0px;
-        }
         QToolButton[popupMode="1"] {
-            padding-right: 12px;
+            padding-right: 13px;
         }
         QToolButton::menu-button {
-            border: none;
-            border-top-right-radius: 5px;
-            border-bottom-right-radius: 5px;
-            width: 10px;
+            border-left: 1px solid transparent;
+            border-top-right-radius: 4px;
+            border-bottom-right-radius: 4px;
+            width: 11px;
         }
         QToolButton:hover {
             background-color: %6;
+            border: 1px solid transparent;
             color: %4;
         }
         QToolButton:checked {
             background-color: %15;
+            border: 1px solid transparent;
             color: %16;
         }
         QToolButton:pressed {
             background-color: %8;
+            border: 1px solid transparent;
             color: %9;
         }
         QToolButton:disabled {
             background-color: transparent;
+            border: 1px solid transparent;
             color: %12;
         }
-        QToolButton[m4Tier="run"]:hover {
-            background-color: %21;
-        }
         QToolButton[m4Tier="primary"] {
-            background-color: transparent;
-            border: none;
-            border-radius: 6px;
-            padding: 3px;
+            background-color: %20;
+            border: 1px solid %21;
+            border-radius: 5px;
+            padding: 3px 5px;
             margin: 0px 1px;
         }
         QToolButton[m4Tier="primary"]:hover {
-            background-color: %6;
+            background-color: %15;
+            border: 1px solid %7;
+            color: %16;
         }
         QToolButton[m4Tier="primary"]:pressed {
-            background-color: %15;
+            background-color: %8;
+            border: 1px solid %7;
+            color: %9;
+        }
+        QToolButton[m4Tier="primary"]:disabled {
+            background-color: transparent;
+            border: 1px solid transparent;
+            color: %12;
         }
         QToolButton[m4Tier="secondary"] {
-            padding: 2px;
+            padding: 2px 3px;
             margin: 0px;
         }
         QToolButton[m4Tier="micro"] {
-            padding: 1px;
+            padding: 1px 2px;
             margin: 0px;
-            border-radius: 5px;
+            border-radius: 4px;
         }
         QToolButton#m4PanelToggleBtn {
             background-color: transparent;
-            border: none;
-            border-radius: 6px;
-            padding: 3px;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            padding: 2px;
             margin: 0px 1px;
         }
         QToolButton#m4PanelToggleBtn:hover {
             background-color: %6;
         }
         QToolButton#m4PanelToggleBtn:checked {
-            background-color: %15;
-        }
-        QComboBox#m4CompilerCombo {
-            background-color: transparent;
-            color: %4;
-            border: 1px solid transparent;
-            border-radius: 6px;
-            padding: 2px 8px;
-            min-height: 22px;
-            max-height: 24px;
-            font-size: %22px;
-        }
-        QComboBox#m4CompilerCombo:hover, QComboBox#m4CompilerCombo:focus {
             background-color: %6;
             border: 1px solid %1;
         }
-        QComboBox#m4CompilerCombo::drop-down {
-            border: none;
-            width: 18px;
+        QComboBox#m4CompilerCombo {
+            background-color: %3;
+            color: %4;
+            border: 1px solid %5;
+            border-radius: 5px;
+            padding: 1px 8px;
+            min-height: 20px;
+            max-height: 23px;
+            font-size: %22px;
+        }
+        QComboBox#m4CompilerCombo:hover, QComboBox#m4CompilerCombo:focus {
+            border: 1px solid %7;
         }
         QToolButton#m4DockBtn {
             background-color: transparent;
             color: %23;
             border: none;
-            border-radius: 5px;
+            border-radius: 4px;
             padding: 0px;
             margin: 0px 1px;
             min-width: 18px;
@@ -1778,16 +1732,16 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
             color: %4;
         }
         QWidget#m4DockHeader {
-            background-color: %2;
-            border: none;
-            min-height: 22px;
-            max-height: 24px;
+            background-color: %17;
+            border-bottom: 1px solid %1;
+            min-height: 23px;
+            max-height: 25px;
         }
         QLabel#m4DockTitle {
             color: %23;
             font-size: %22px;
             font-weight: 600;
-            padding-left: 4px;
+            padding-left: 2px;
         }
         QPushButton {
             background-color: %3;
@@ -1826,65 +1780,48 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
             background-color: %13;
             color: %4;
             border: 1px solid %5;
-            border-radius: 6px;
+            border-radius: 5px;
             padding: 2px 8px;
             min-height: 20px;
         }
         QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QFontComboBox:focus {
-            border: 1px solid %19;
+            border: 1px solid %7;
         }
         QTabWidget::pane {
             border: 1px solid %1;
-            border-radius: 10px;
-            background-color: %13;
-        }
-        EditorsTabWidget::pane {
-            border: none;
-            border-top: 1px solid %20;
             border-radius: 0px;
-            background-color: transparent;
-        }
-        QTabWidget#tabExplorer::pane {
-            border: 1px solid %1;
-            border-radius: 10px;
             background-color: %13;
-            margin: 0px 2px 2px 2px;
-        }
-        QTabWidget#tabMessages::pane {
-            border: 1px solid %1;
-            border-radius: 10px;
-            background-color: %13;
-            margin: 0px 6px 2px 6px;
         }
         QTabBar {
-            background-color: transparent;
+            background-color: %2;
         }
         QTabBar::tab {
             background-color: transparent;
             color: %23;
             border: none;
-            border-radius: 7px;
             padding: 4px 10px;
         }
         QTabBar::tab:top {
-            border: none;
-            border-radius: 7px;
-            margin: 4px 2px 4px 4px;
-            padding: 4px 10px 4px 10px;
+            border-bottom: 2px solid transparent;
+            border-right: 1px solid %1;
+            border-radius: 0px;
+            margin: 0px;
+            padding: 5px 8px 5px 10px;
         }
         QTabBar::tab:top:hover {
             background-color: %6;
             color: %4;
         }
         QTabBar::tab:top:selected {
-            background-color: %15;
-            color: %16;
+            background-color: %13;
+            color: %4;
+            border-bottom: 2.5px solid %19;
             font-weight: 600;
         }
         QTabBar::tab:bottom {
-            border: none;
-            border-radius: 6px;
-            margin: 3px 2px 2px 2px;
+            border-bottom: 2px solid transparent;
+            border-radius: 0px;
+            margin: 0px 1px;
             padding: 3px 9px;
             font-size: %22px;
         }
@@ -1894,16 +1831,18 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
         }
         QTabBar::tab:bottom:selected {
             background-color: %15;
-            color: %16;
+            color: %4;
+            border-bottom: 2px solid %19;
             font-weight: 600;
         }
         QTabBar::tab:left {
-            border: none;
-            border-radius: 7px;
-            margin: 2px 4px;
-            padding: 6px;
+            border-left: 2.5px solid transparent;
+            border-radius: 4px;
+            margin: 2px 3px 2px 1px;
+            padding: 7px 6px;
             min-width: 18px;
-            min-height: 18px;
+            min-height: 20px;
+            font-size: %22px;
         }
         QTabBar::tab:left:hover {
             background-color: %6;
@@ -1911,15 +1850,18 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
         }
         QTabBar::tab:left:selected {
             background-color: %15;
-            color: %16;
+            color: %4;
+            border-left: 2.5px solid %19;
+            font-weight: 600;
         }
         QTabBar::tab:right {
-            border: none;
-            border-radius: 7px;
-            margin: 2px 4px;
-            padding: 6px;
+            border-right: 2.5px solid transparent;
+            border-radius: 4px;
+            margin: 2px 1px 2px 3px;
+            padding: 7px 6px;
             min-width: 18px;
-            min-height: 18px;
+            min-height: 20px;
+            font-size: %22px;
         }
         QTabBar::tab:right:hover {
             background-color: %6;
@@ -1927,11 +1869,13 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
         }
         QTabBar::tab:right:selected {
             background-color: %15;
-            color: %16;
+            color: %4;
+            border-right: 2.5px solid %19;
+            font-weight: 600;
         }
         QGroupBox {
             border: 1px solid %5;
-            border-radius: 8px;
+            border-radius: 6px;
             margin-top: 10px;
             padding: 8px 8px 6px 8px;
         }
@@ -1944,8 +1888,7 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
         }
         QTreeView, QListView, QTableView, QPlainTextEdit, QTextEdit {
             border: 1px solid %1;
-            border-radius: 8px;
-            background-color: %13;
+            border-radius: 4px;
         }
         QTabWidget::pane QTreeView,
         QTabWidget::pane QListView,
@@ -1953,15 +1896,14 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
         QTabWidget::pane QPlainTextEdit,
         QTabWidget::pane QTextEdit {
             border: none;
-            border-radius: 8px;
-            background-color: transparent;
+            border-radius: 0px;
         }
         QHeaderView::section {
             background-color: %17;
             color: %23;
             border: none;
-            border-bottom: 1px solid %20;
-            border-right: 1px solid %20;
+            border-bottom: 1px solid %1;
+            border-right: 1px solid %1;
             border-radius: 0px;
             padding: 3px 8px;
             margin: 0px;
@@ -1969,11 +1911,11 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
             font-weight: 600;
         }
         QStatusBar {
-            border: none;
+            border-top: 1px solid %1;
             background-color: %2;
             color: %23;
-            padding: 0px 8px;
-            min-height: 22px;
+            padding: 0px 6px;
+            min-height: 21px;
             font-size: %22px;
         }
         QStatusBar::item {
@@ -1983,9 +1925,9 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
             background-color: transparent;
             color: %23;
             border: none;
-            border-radius: 5px;
+            border-radius: 4px;
             padding: 1px 6px;
-            margin: 0px 2px;
+            margin: 0px 1px;
             font-size: %22px;
         }
         QLabel#m4StatusPill:hover {
@@ -1993,20 +1935,20 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
             color: %4;
         }
         QSplitter::handle {
-            background-color: %2;
+            background-color: %1;
         }
         QToolTip {
             background-color: %14;
             color: %4;
             border: 1px solid %5;
-            border-radius: 6px;
+            border-radius: 5px;
             padding: 4px 8px;
             font-size: %22px;
         }
         QScrollBar:vertical {
             background: transparent;
             width: 8px;
-            margin: 2px 1px;
+            margin: 1px;
             border: none;
         }
         QScrollBar::handle:vertical {
@@ -2024,7 +1966,7 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
         QScrollBar:horizontal {
             background: transparent;
             height: 8px;
-            margin: 1px 2px;
+            margin: 1px;
             border: none;
         }
         QScrollBar::handle:horizontal {
@@ -2040,8 +1982,8 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
             width: 0px;
         }
     )")
-        .arg(islandBorder.name())      // %1
-        .arg(outerBg.name())           // %2
+        .arg(hairline.name())          // %1
+        .arg(win.name())               // %2
         .arg(surfaceBg.name())         // %3
         .arg(txt.name())               // %4
         .arg(ctrlBorder.name())        // %5
@@ -2052,15 +1994,15 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
         .arg(disabledBg.name())        // %10
         .arg(disabledBorder.name())    // %11
         .arg(muted.name())             // %12
-        .arg(islandBg.name())          // %13
+        .arg(base.name())              // %13
         .arg(menuBg.name())            // %14
-        .arg(pillActiveBg.name())      // %15
+        .arg(checkedBg.name())         // %15
         .arg(checkedTxt.name())        // %16
         .arg(headerBg.name())          // %17
         .arg(menuFontPx)               // %18
         .arg(accentBar.name())         // %19
-        .arg(innerDivider.name())      // %20
-        .arg(runHoverBg.name())        // %21
+        .arg(primaryBg.name())         // %20
+        .arg(primaryBorder.name())     // %21
         .arg(compactFontPx)            // %22
         .arg(mutedTxt.name())          // %23
         .arg(scrollThumb.name())       // %24
@@ -2072,9 +2014,9 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
     }
 }
 
-static QIcon m4MakeVectorIcon(int kind, const QColor &strokeColor, const QColor &accentColor)
+static QIcon m4MakePanelToggleIcon(bool isLeftSidebar, const QColor &strokeColor, const QColor &accentColor)
 {
-    auto renderGlyph = [](int iconKind, const QColor &color, const QColor &fillColor) -> QPixmap {
+    auto renderState = [isLeftSidebar](const QColor &outline, const QColor &fillPane) -> QPixmap {
         const qreal dpr = 2.0;
         const int sz = 16;
         QPixmap pm(int(sz * dpr), int(sz * dpr));
@@ -2083,69 +2025,37 @@ static QIcon m4MakeVectorIcon(int kind, const QColor &strokeColor, const QColor 
 
         QPainter p(&pm);
         p.setRenderHint(QPainter::Antialiasing, true);
-        QPen pen(color, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+
+        QRectF outer(1.5, 2.0, 13.0, 12.0);
+        if (fillPane.isValid()) {
+            p.setPen(Qt::NoPen);
+            p.setBrush(fillPane);
+            if (isLeftSidebar) {
+                p.drawRoundedRect(QRectF(2.0, 2.5, 4.2, 11.0), 1.5, 1.5);
+            } else {
+                p.drawRoundedRect(QRectF(2.0, 9.5, 12.0, 4.0), 1.5, 1.5);
+            }
+        }
+
+        QPen pen(outline, 1.35);
+        pen.setJoinStyle(Qt::RoundJoin);
         p.setPen(pen);
         p.setBrush(Qt::NoBrush);
+        p.drawRoundedRect(outer, 2.2, 2.2);
 
-        switch (iconKind) {
-        case 0: // PyCharm hamburger menu
-            p.drawLine(QPointF(2.5, 4.0), QPointF(13.5, 4.0));
-            p.drawLine(QPointF(2.5, 8.0), QPointF(13.5, 8.0));
-            p.drawLine(QPointF(2.5, 12.0), QPointF(13.5, 12.0));
-            break;
-        case 1: // Left sidebar toggle
-        case 2: // Bottom panel toggle
-        {
-            if (fillColor.isValid()) {
-                p.setPen(Qt::NoPen);
-                p.setBrush(fillColor);
-                if (iconKind == 1)
-                    p.drawRoundedRect(QRectF(2.0, 2.5, 4.2, 11.0), 1.4, 1.4);
-                else
-                    p.drawRoundedRect(QRectF(2.0, 9.5, 12.0, 4.0), 1.4, 1.4);
-                p.setPen(pen);
-                p.setBrush(Qt::NoBrush);
-            }
-            p.drawRoundedRect(QRectF(1.5, 2.0, 13.0, 12.0), 2.2, 2.2);
-            if (iconKind == 1)
-                p.drawLine(QPointF(6.2, 2.5), QPointF(6.2, 13.5));
-            else
-                p.drawLine(QPointF(2.0, 9.5), QPointF(14.0, 9.5));
-            break;
-        }
-        case 3: // PyCharm vertical 3-dots (More Actions)
-            p.setPen(Qt::NoPen);
-            p.setBrush(color);
-            p.drawEllipse(QPointF(8.0, 3.6), 1.3, 1.3);
-            p.drawEllipse(QPointF(8.0, 8.0), 1.3, 1.3);
-            p.drawEllipse(QPointF(8.0, 12.4), 1.3, 1.3);
-            break;
-        case 4: // PyCharm top-right Search icon
-            p.drawEllipse(QPointF(7.0, 7.0), 4.2, 4.2);
-            p.drawLine(QPointF(10.2, 10.2), QPointF(13.6, 13.6));
-            break;
-        case 5: // PyCharm top-right Settings gear icon
-            p.drawEllipse(QPointF(8.0, 8.0), 2.4, 2.4);
-            p.drawEllipse(QPointF(8.0, 8.0), 5.1, 5.1);
-            for (int k = 0; k < 8; ++k) {
-                const qreal ang = k * 0.78539816339;
-                p.drawLine(QPointF(8.0 + 4.9 * qCos(ang), 8.0 + 4.9 * qSin(ang)),
-                           QPointF(8.0 + 6.4 * qCos(ang), 8.0 + 6.4 * qSin(ang)));
-            }
-            break;
+        if (isLeftSidebar) {
+            p.drawLine(QPointF(6.2, 2.5), QPointF(6.2, 13.5));
+        } else {
+            p.drawLine(QPointF(2.0, 9.5), QPointF(14.0, 9.5));
         }
         return pm;
     };
 
+    QColor activeFill = accentColor;
+    activeFill.setAlpha(155);
     QIcon icon;
-    if (kind == 1 || kind == 2) {
-        QColor activeFill = accentColor;
-        activeFill.setAlpha(155);
-        icon.addPixmap(renderGlyph(kind, strokeColor, QColor()), QIcon::Normal, QIcon::Off);
-        icon.addPixmap(renderGlyph(kind, accentColor, activeFill), QIcon::Normal, QIcon::On);
-    } else {
-        icon.addPixmap(renderGlyph(kind, strokeColor, QColor()), QIcon::Normal, QIcon::Off);
-    }
+    icon.addPixmap(renderState(strokeColor, QColor()), QIcon::Normal, QIcon::Off);
+    icon.addPixmap(renderState(accentColor, activeFill), QIcon::Normal, QIcon::On);
     return icon;
 }
 
@@ -2154,25 +2064,17 @@ void MainWindow::updateJetBrainsChromeIcons(const std::shared_ptr<AppTheme> &app
     if (!appTheme)
         return;
     const QPalette pal = appTheme->palette();
-    const QColor outer = m4IslandsOuterColor(appTheme);
+    const QColor win = pal.color(QPalette::Window);
     const QColor txt = pal.color(QPalette::WindowText);
     const QColor accent = (appTheme->name().compare("m4", Qt::CaseInsensitive) == 0)
         ? QColor("#60a5fa")
         : pal.color(QPalette::Highlight);
-    const QColor muted = m4MixColor(txt, outer, 0.22);
+    const QColor muted = m4MixColor(txt, win, 0.25);
 
-    if (mBtnMainMenu)
-        mBtnMainMenu->setIcon(m4MakeVectorIcon(0, muted, accent));
     if (mToggleExplorerDockAction)
-        mToggleExplorerDockAction->setIcon(m4MakeVectorIcon(1, muted, accent));
+        mToggleExplorerDockAction->setIcon(m4MakePanelToggleIcon(true, muted, accent));
     if (mToggleMessagesDockAction)
-        mToggleMessagesDockAction->setIcon(m4MakeVectorIcon(2, muted, accent));
-    if (mBtnMoreActions)
-        mBtnMoreActions->setIcon(m4MakeVectorIcon(3, muted, accent));
-    if (mBtnHeaderSearch)
-        mBtnHeaderSearch->setIcon(m4MakeVectorIcon(4, muted, accent));
-    if (mBtnHeaderSettings)
-        mBtnHeaderSettings->setIcon(m4MakeVectorIcon(5, muted, accent));
+        mToggleMessagesDockAction->setIcon(m4MakePanelToggleIcon(false, muted, accent));
 }
 
 void MainWindow::applyJetBrainsToolbarHierarchy()
@@ -2198,46 +2100,51 @@ void MainWindow::applyJetBrainsToolbarHierarchy()
     };
     for (QToolBar *bar : bars) {
         if (bar)
-            bar->setIconSize(QSize(15, 15));
+            bar->setIconSize(QSize(14, 14));
     }
 
-    // Left quick actions (compact flat PyCharm header buttons)
-    styleActionBtn(ui->toolbarMain, ui->actionNew, "secondary", 14, 26, 26);
-    styleActionBtn(ui->toolbarMain, ui->actionOpen, "secondary", 14, 26, 26);
-    styleActionBtn(ui->toolbarMain, ui->actionSave, "secondary", 14, 26, 26);
+    // Compact secondary file & navigation actions
+    styleActionBtn(ui->toolbarMain, ui->actionNew, "secondary", 14, 24, 24);
+    styleActionBtn(ui->toolbarMain, ui->actionOpen, "secondary", 14, 24, 24);
+    styleActionBtn(ui->toolbarMain, ui->actionSave, "secondary", 14, 24, 24);
+    // Least-frequent file actions kept extra small
+    styleActionBtn(ui->toolbarMain, ui->actionSaveAs, "micro", 12, 20, 22);
+    styleActionBtn(ui->toolbarMain, ui->actionSaveAll, "micro", 12, 20, 22);
 
-    styleActionBtn(ui->toolbarCode, ui->actionBack, "secondary", 14, 24, 26);
-    styleActionBtn(ui->toolbarCode, ui->actionForward, "secondary", 14, 24, 26);
+    styleActionBtn(ui->toolbarCode, ui->actionBack, "secondary", 13, 22, 24);
+    styleActionBtn(ui->toolbarCode, ui->actionForward, "secondary", 13, 22, 24);
+    styleActionBtn(ui->toolbarCode, ui->actionReformat_Code, "micro", 12, 20, 22);
 
-    // PyCharm Run Widget cluster: Compile, Run, Debug, Stop
-    styleActionBtn(ui->toolbarCompile, ui->actionCompile, "primary", 15, 28, 26);
-    styleActionBtn(ui->toolbarCompile, ui->actionRun, "run", 15, 28, 26);
+    styleActionBtn(ui->toolbarCompilerSet, ui->actionCompiler_Options, "micro", 13, 22, 23);
 
-    styleActionBtn(ui->toolbarDebug, ui->actionDebug, "primary", 15, 28, 26);
-    styleActionBtn(ui->toolbarDebug, ui->actionStop_Execution, "secondary", 14, 24, 26);
+    // JetBrains Run-Widget primary actions: Compile, Run, Debug, Stop
+    styleActionBtn(ui->toolbarCompile, ui->actionCompile, "primary", 15, 28, 25);
+    styleActionBtn(ui->toolbarCompile, ui->actionRun, "primary", 15, 28, 25);
+    styleActionBtn(ui->toolbarCompile, ui->actionRebuild, "micro", 12, 21, 22);
+    styleActionBtn(ui->toolbarCompile, ui->actionRun_Parameters, "micro", 12, 21, 22);
+
+    styleActionBtn(ui->toolbarDebug, ui->actionDebug, "primary", 15, 28, 25);
+    styleActionBtn(ui->toolbarDebug, ui->actionStop_Execution, "secondary", 13, 23, 24);
+    styleActionBtn(ui->toolbarDebug, ui->actionAdd_Watch, "micro", 12, 20, 22);
 
     for (QAction *wrapperAct : mDebugStepToolbarActions) {
         if (auto *btn = qobject_cast<QToolButton*>(ui->toolbarDebug->widgetForAction(wrapperAct))) {
             btn->setProperty("m4Tier", QStringLiteral("micro"));
             btn->setIconSize(QSize(13, 13));
-            btn->setFixedSize(22, 24);
+            btn->setFixedSize(22, 22);
             btn->style()->unpolish(btn);
             btn->style()->polish(btn);
         }
     }
 
-    auto sizeChromeBtn = [](QToolButton *btn, int iconPx, int boxW, int boxH) {
-        if (btn) {
-            btn->setIconSize(QSize(iconPx, iconPx));
-            btn->setFixedSize(boxW, boxH);
-        }
-    };
-    sizeChromeBtn(mBtnMainMenu, 15, 26, 26);
-    sizeChromeBtn(mBtnToggleExplorer, 15, 26, 26);
-    sizeChromeBtn(mBtnToggleMessages, 15, 26, 26);
-    sizeChromeBtn(mBtnMoreActions, 15, 24, 26);
-    sizeChromeBtn(mBtnHeaderSearch, 15, 26, 26);
-    sizeChromeBtn(mBtnHeaderSettings, 15, 26, 26);
+    if (mBtnToggleExplorer) {
+        mBtnToggleExplorer->setIconSize(QSize(14, 14));
+        mBtnToggleExplorer->setFixedSize(24, 24);
+    }
+    if (mBtnToggleMessages) {
+        mBtnToggleMessages->setIconSize(QSize(14, 14));
+        mBtnToggleMessages->setFixedSize(24, 24);
+    }
 
     // Compact icons inside Explorer / Messages / Problem Set sub-toolbars
     const QSize subIconSize(13, 13);
@@ -2361,16 +2268,13 @@ void MainWindow::trimProcessMemory()
 
 void MainWindow::initModernDocksAndToolbars()
 {
-    // Create PyCharm-style floating island padding around central EditorPanel
-    if (ui->centralwidget && ui->centralwidget->layout()) {
-        ui->centralwidget->layout()->setContentsMargins(2, 4, 6, 4);
-    }
-
     // Bound output log buffer so long runs stay lightweight on memory
     if (ui->txtToolsOutput)
         ui->txtToolsOutput->setMaximumBlockCount(4000);
 
     // Lock toolbars cleanly without calling removeToolBar() after restoreState()
+    // (removing and re-adding toolbars after QMainWindow::restoreState() can leave
+    // stale QToolBarAreaLayout items in Qt6).
     const QList<QToolBar*> bars = {
         ui->toolbarMain,
         ui->toolbarCode,
@@ -2384,72 +2288,6 @@ void MainWindow::initModernDocksAndToolbars()
             bar->setFloatable(false);
             bar->setVisible(true);
         }
-    }
-
-    // Build PyCharm-style unified Main Menu popup (≡) + hide duplicate MenuBar row by default
-    mMainHamburgerMenu = new QMenu(this);
-    const QList<QMenu*> topMenus = {
-        ui->menuFile, ui->menuEdit, ui->menuSelection, ui->menuView,
-        ui->menuSearch, ui->menuCode, ui->menuRefactor, ui->menuProject,
-        ui->menuExecute, ui->menuTools, ui->menuWindow, ui->menuHelp
-    };
-    for (QMenu *m : topMenus) {
-        if (m)
-            mMainHamburgerMenu->addMenu(m);
-    }
-    mMainHamburgerMenu->addSeparator();
-    mToggleMenuBarAction = new QAction(tr("Show Classic Menu Bar"), this);
-    mToggleMenuBarAction->setCheckable(true);
-    mToggleMenuBarAction->setChecked(false);
-    connect(mToggleMenuBarAction, &QAction::toggled, this, [this](bool visible) {
-        ui->menubar->setVisible(visible);
-    });
-    mMainHamburgerMenu->addAction(mToggleMenuBarAction);
-    if (ui->menuView) {
-        ui->menuView->addSeparator();
-        ui->menuView->addAction(mToggleMenuBarAction);
-    }
-    ui->menubar->setVisible(false);
-
-    // Move secondary/less-frequent toolbar actions into PyCharm's "⋮" More Actions menu
-    // (0 functionality removed — every action remains 1 click away + in menus & shortcuts!)
-    mMoreToolbarMenu = new QMenu(this);
-    auto moveToMoreMenu = [this](QToolBar *bar, QAction *act) {
-        if (bar && act) {
-            bar->removeAction(act);
-            mMoreToolbarMenu->addAction(act);
-        }
-    };
-    moveToMoreMenu(ui->toolbarMain, ui->actionSaveAs);
-    moveToMoreMenu(ui->toolbarMain, ui->actionSaveAll);
-    mMoreToolbarMenu->addSeparator();
-    moveToMoreMenu(ui->toolbarCode, ui->actionReformat_Code);
-    mMoreToolbarMenu->addSeparator();
-    moveToMoreMenu(ui->toolbarCompile, ui->actionRebuild);
-    moveToMoreMenu(ui->toolbarCompile, ui->actionRun_Parameters);
-    moveToMoreMenu(ui->toolbarCompilerSet, ui->actionCompiler_Options);
-    mMoreToolbarMenu->addSeparator();
-    moveToMoreMenu(ui->toolbarDebug, ui->actionAdd_Watch);
-
-    auto clearSeparators = [](QToolBar *bar) {
-        if (!bar)
-            return;
-        for (QAction *a : bar->actions()) {
-            if (a->isSeparator())
-                bar->removeAction(a);
-        }
-    };
-    clearSeparators(ui->toolbarCode);
-    clearSeparators(ui->toolbarCompilerSet);
-    clearSeparators(ui->toolbarCompile);
-    clearSeparators(ui->toolbarDebug);
-
-    // Add an expanding spacer after Back/Forward so the PyCharm Run Widget
-    // floats cleanly toward the right-center, just like PyCharm Islands UI
-    if (ui->toolbarCode) {
-        QWidget *headerSpacer = new QWidget(ui->toolbarCode);
-        headerSpacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-        ui->toolbarCode->addWidget(headerSpacer);
     }
 
     // Wrap debug stepping actions in toolbar-only buttons so idle disabled buttons
@@ -2472,28 +2310,6 @@ void MainWindow::initModernDocksAndToolbars()
             QAction *wrapper = ui->toolbarDebug->insertWidget(ui->actionStop_Execution, btn);
             mDebugStepToolbarActions.append(wrapper);
         }
-
-        // PyCharm "⋮" More Actions button right beside Debug / Stop
-        mBtnMoreActions = new QToolButton(ui->toolbarDebug);
-        mBtnMoreActions->setToolTip(tr("More Actions (Save As, Rebuild, Reformat, Compiler Options...)"));
-        mBtnMoreActions->setPopupMode(QToolButton::InstantPopup);
-        mBtnMoreActions->setMenu(mMoreToolbarMenu);
-        ui->toolbarDebug->addWidget(mBtnMoreActions);
-
-        // Clean PyCharm breathing gap + Far-Right Search (🔍) & Settings (⚙) icons
-        QWidget *rightGap = new QWidget(ui->toolbarDebug);
-        rightGap->setFixedWidth(12);
-        ui->toolbarDebug->addWidget(rightGap);
-
-        mBtnHeaderSearch = new QToolButton(ui->toolbarDebug);
-        mBtnHeaderSearch->setToolTip(tr("Search in Files (Ctrl+Shift+F)"));
-        connect(mBtnHeaderSearch, &QToolButton::clicked, ui->actionFind_in_files, &QAction::trigger);
-        ui->toolbarDebug->addWidget(mBtnHeaderSearch);
-
-        mBtnHeaderSettings = new QToolButton(ui->toolbarDebug);
-        mBtnHeaderSettings->setToolTip(tr("Settings / Options"));
-        connect(mBtnHeaderSettings, &QToolButton::clicked, ui->actionOptions, &QAction::trigger);
-        ui->toolbarDebug->addWidget(mBtnHeaderSettings);
     }
 
     auto makeDockHeader = [this](const QString &titleText,
@@ -2507,7 +2323,7 @@ void MainWindow::initModernDocksAndToolbars()
         QWidget *header = new QWidget(this);
         header->setObjectName("m4DockHeader");
         auto *lay = new QHBoxLayout(header);
-        lay->setContentsMargins(8, 2, 6, 1);
+        lay->setContentsMargins(8, 2, 4, 2);
         lay->setSpacing(2);
 
         QLabel *lbl = new QLabel(titleText, header);
@@ -2564,7 +2380,7 @@ void MainWindow::initModernDocksAndToolbars()
             ensureFilesViewInitialized();
     });
 
-    // Sleek PyCharm icon-only Explorer & Messages panel toggles
+    // Sleek JetBrains icon-only Explorer & Messages panel toggles (no bulky text pills)
     mToggleExplorerDockAction = new QAction(tr("Explorer"), this);
     mToggleExplorerDockAction->setCheckable(true);
     mToggleExplorerDockAction->setChecked(ui->dockExplorer->isVisible());
@@ -2585,12 +2401,6 @@ void MainWindow::initModernDocksAndToolbars()
 
     if (ui->toolbarMain) {
         QAction *firstAct = ui->toolbarMain->actions().isEmpty() ? nullptr : ui->toolbarMain->actions().first();
-
-        mBtnMainMenu = new QToolButton(ui->toolbarMain);
-        mBtnMainMenu->setToolTip(tr("Main Menu"));
-        mBtnMainMenu->setPopupMode(QToolButton::InstantPopup);
-        mBtnMainMenu->setMenu(mMainHamburgerMenu);
-        ui->toolbarMain->insertWidget(firstAct, mBtnMainMenu);
 
         mBtnToggleExplorer = new QToolButton(ui->toolbarMain);
         mBtnToggleExplorer->setObjectName("m4PanelToggleBtn");
@@ -2750,17 +2560,17 @@ void MainWindow::syncNativeWindowTheme(const std::shared_ptr<AppTheme> &appTheme
         return;
 
     const QPalette pal = appTheme->palette();
-    const QColor outer = m4IslandsOuterColor(appTheme);
+    const QColor win = pal.color(QPalette::Window);
     const QColor txt = pal.color(QPalette::WindowText);
     const QColor border = pal.color(QPalette::Mid).isValid()
             ? pal.color(QPalette::Mid)
             : pal.color(QPalette::Highlight);
-    BOOL isDark = (pal.color(QPalette::Window).lightness() < 128) ? TRUE : FALSE;
+    BOOL isDark = (win.lightness() < 128) ? TRUE : FALSE;
 
     fnDwmSetAttr(hwnd, 20, &isDark, sizeof(isDark));
     fnDwmSetAttr(hwnd, 19, &isDark, sizeof(isDark));
 
-    COLORREF captionColor = RGB(outer.red(), outer.green(), outer.blue());
+    COLORREF captionColor = RGB(win.red(), win.green(), win.blue());
     COLORREF textColor = RGB(txt.red(), txt.green(), txt.blue());
     COLORREF borderColor = RGB(border.red(), border.green(), border.blue());
     fnDwmSetAttr(hwnd, 35, &captionColor, sizeof(captionColor));
