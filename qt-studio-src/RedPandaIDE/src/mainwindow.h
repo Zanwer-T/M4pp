@@ -1088,6 +1088,7 @@ private:
     QToolButton *mBtnCollapseExplorer;
     QToolButton *mBtnCollapseMessages;
     QLabel *mLblExplorerTitle;
+    QObject *mExplorerStripePainter;
     QList<QAction*> mDebugStepToolbarActions;
     QTimer *mMemoryTrimTimer;
     QString mPendingFilesRoot;

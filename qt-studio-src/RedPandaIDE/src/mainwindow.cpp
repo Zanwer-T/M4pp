@@ -562,6 +562,7 @@ MainWindow::MainWindow(QWidget *parent)
     mBtnCollapseExplorer = nullptr;
     mBtnCollapseMessages = nullptr;
     mLblExplorerTitle = nullptr;
+    mExplorerStripePainter = nullptr;
     mMemoryTrimTimer = nullptr;
     mFilesViewInitialized = false;
     initQuickThemeMenu();
@@ -1836,42 +1837,24 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
             font-weight: 600;
         }
         QTabBar::tab:left {
-            border-left: 2.5px solid transparent;
-            border-radius: 4px;
-            margin: 2px 3px 2px 1px;
-            padding: 7px 6px;
-            min-width: 18px;
-            min-height: 20px;
-            font-size: %22px;
-        }
-        QTabBar::tab:left:hover {
-            background-color: %6;
-            color: %4;
-        }
-        QTabBar::tab:left:selected {
-            background-color: %15;
-            color: %4;
-            border-left: 2.5px solid %19;
-            font-weight: 600;
+            border: none;
+            background: transparent;
+            margin: 2px 0px;
+            padding: 0px;
+            min-width: 36px;
+            max-width: 36px;
+            min-height: 36px;
+            max-height: 36px;
         }
         QTabBar::tab:right {
-            border-right: 2.5px solid transparent;
-            border-radius: 4px;
-            margin: 2px 1px 2px 3px;
-            padding: 7px 6px;
-            min-width: 18px;
-            min-height: 20px;
-            font-size: %22px;
-        }
-        QTabBar::tab:right:hover {
-            background-color: %6;
-            color: %4;
-        }
-        QTabBar::tab:right:selected {
-            background-color: %15;
-            color: %4;
-            border-right: 2.5px solid %19;
-            font-weight: 600;
+            border: none;
+            background: transparent;
+            margin: 2px 0px;
+            padding: 0px;
+            min-width: 36px;
+            max-width: 36px;
+            min-height: 36px;
+            max-height: 36px;
         }
         QGroupBox {
             border: 1px solid %5;
@@ -2012,6 +1995,136 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
         mAppliedStyleSheet = qss;
         qApp->setStyleSheet(qss);
     }
+
+    if (mExplorerStripePainter) {
+        mExplorerStripePainter->setProperty("chromeBg", win);
+        mExplorerStripePainter->setProperty("hoverBg", hoverBg);
+        mExplorerStripePainter->setProperty("checkedBg", checkedBg);
+        mExplorerStripePainter->setProperty("accentBar", accentBar);
+        mExplorerStripePainter->setProperty("hairline", hairline);
+        if (ui->tabExplorer && ui->tabExplorer->tabBar())
+            ui->tabExplorer->tabBar()->update();
+    }
+}
+
+namespace {
+class M4ExplorerStripePainter : public QObject
+{
+public:
+    explicit M4ExplorerStripePainter(QTabWidget *tabWidget, QObject *parent = nullptr)
+        : QObject(parent), mTabWidget(tabWidget)
+    {
+        if (mTabWidget && mTabWidget->tabBar()) {
+            mTabWidget->tabBar()->setMouseTracking(true);
+            mTabWidget->tabBar()->installEventFilter(this);
+        }
+    }
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        auto *bar = qobject_cast<QTabBar*>(watched);
+        if (!bar || !mTabWidget)
+            return QObject::eventFilter(watched, event);
+
+        const QTabWidget::TabPosition pos = mTabWidget->tabPosition();
+        if (pos != QTabWidget::West && pos != QTabWidget::East)
+            return QObject::eventFilter(watched, event);
+
+        if (event->type() == QEvent::MouseMove) {
+            auto *me = static_cast<QMouseEvent*>(event);
+            const int idx = bar->tabAt(me->pos());
+            if (idx != mHoveredIndex) {
+                mHoveredIndex = idx;
+                bar->update();
+            }
+            return false;
+        }
+        if (event->type() == QEvent::Leave) {
+            if (mHoveredIndex != -1) {
+                mHoveredIndex = -1;
+                bar->update();
+            }
+            return false;
+        }
+        if (event->type() == QEvent::Paint) {
+            QPainter p(bar);
+            p.setRenderHint(QPainter::Antialiasing, true);
+            p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+
+            const QColor chromeBg = property("chromeBg").value<QColor>();
+            const QColor hoverBg = property("hoverBg").value<QColor>();
+            const QColor checkedBg = property("checkedBg").value<QColor>();
+            const QColor accentBar = property("accentBar").value<QColor>();
+
+            p.fillRect(bar->rect(), chromeBg.isValid() ? chromeBg : bar->palette().color(QPalette::Window));
+
+            const int currentIdx = bar->currentIndex();
+            const bool isWest = (pos == QTabWidget::West);
+            const int iconDim = 16;
+
+            for (int i = 0; i < bar->count(); ++i) {
+                const QRect r = bar->tabRect(i);
+                if (!r.isValid())
+                    continue;
+
+                // Clean centered square pill inside each vertical stripe cell
+                const int pillSize = qMin(28, qMin(r.width() - 6, r.height() - 4));
+                const QRectF pillRect(
+                    r.left() + (r.width() - pillSize) / 2.0 + (isWest ? 1.0 : -1.0),
+                    r.top() + (r.height() - pillSize) / 2.0,
+                    pillSize,
+                    pillSize
+                );
+
+                const bool isSelected = (i == currentIdx);
+                const bool isHovered = (i == mHoveredIndex);
+
+                if (isSelected && checkedBg.isValid()) {
+                    p.setPen(Qt::NoPen);
+                    p.setBrush(checkedBg);
+                    p.drawRoundedRect(pillRect, 6.0, 6.0);
+
+                    if (accentBar.isValid()) {
+                        const qreal barW = 3.0;
+                        const qreal barH = 18.0;
+                        const qreal barX = isWest ? (r.left() + 1.0) : (r.right() - barW);
+                        const qreal barY = r.top() + (r.height() - barH) / 2.0;
+                        p.setBrush(accentBar);
+                        p.drawRoundedRect(QRectF(barX, barY, barW, barH), 1.5, 1.5);
+                    }
+                } else if (isHovered && hoverBg.isValid()) {
+                    p.setPen(Qt::NoPen);
+                    p.setBrush(hoverBg);
+                    p.drawRoundedRect(pillRect, 6.0, 6.0);
+                }
+
+                // Draw the icon 100% UPRIGHT (0 deg) and dead-centered in the pill
+                const QIcon icon = bar->tabIcon(i);
+                if (!icon.isNull()) {
+                    const qreal dpr = bar->devicePixelRatioF();
+                    QPixmap pm = icon.pixmap(QSize(iconDim, iconDim), dpr,
+                                             bar->isEnabled() ? QIcon::Normal : QIcon::Disabled,
+                                             isSelected ? QIcon::On : QIcon::Off);
+                    if (!pm.isNull()) {
+                        const QSizeF logicalSz = QSizeF(pm.size()) / pm.devicePixelRatio();
+                        const QPointF pt(
+                            pillRect.left() + (pillRect.width() - logicalSz.width()) / 2.0,
+                            pillRect.top() + (pillRect.height() - logicalSz.height()) / 2.0
+                        );
+                        p.drawPixmap(pt, pm);
+                    }
+                }
+            }
+            return true;
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+private:
+    QTabWidget *mTabWidget = nullptr;
+    int mHoveredIndex = -1;
+};
 }
 
 static QIcon m4MakePanelToggleIcon(bool isLeftSidebar, const QColor &strokeColor, const QColor &accentColor)
@@ -2415,6 +2528,10 @@ void MainWindow::initModernDocksAndToolbars()
         ui->toolbarMain->insertWidget(firstAct, mBtnToggleMessages);
 
         ui->toolbarMain->insertSeparator(firstAct);
+    }
+
+    if (!mExplorerStripePainter && ui->tabExplorer) {
+        mExplorerStripePainter = new M4ExplorerStripePainter(ui->tabExplorer, this);
     }
 
     ui->actionToggle_Explorer_Panel->setCheckable(true);
