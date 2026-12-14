@@ -90,11 +90,11 @@ chmod +x M4++-macOS-Installer.command
 
 ## Workbench Highlights
 
-| M4++ Deep Sapphire — JetBrains-Style Workbench | Dracula Theme — JetBrains-Style Workbench |
+| Dark Mode — JetBrains-Style Workbench | Light Mode — JetBrains-Style Workbench |
 | :---: | :---: |
-| ![M4 Deep Sapphire Workbench](docs/showcase_m4.png) | ![Dracula JetBrains Workbench](docs/showcase_jetbrains.png) |
-| **Pure `#000000` Pitch-Black Electric-Blue High Contrast** | **Cross-Platform Deep-Sapphire Setup Wizard** |
-| ![Pitch-Black High Contrast](docs/showcase_contrast.png) | ![Cross-Platform Setup Wizard](docs/showcase_installer.png) |
+| ![M4++ Dark Mode Workbench](docs/showcase_dark.png) | ![M4++ Light Mode Workbench](docs/showcase_light.png) |
+| **Signature M4++ Deep Sapphire Theme** | **Cross-Platform Deep-Sapphire Setup Wizard** |
+| ![M4++ Deep Sapphire Workbench](docs/showcase_m4.png) | ![Cross-Platform Setup Wizard](docs/showcase_installer.png) |
 
 ---
 

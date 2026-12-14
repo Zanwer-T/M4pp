@@ -422,6 +422,24 @@
    <addaction name="separator"/>
    <addaction name="actionReformat_Code"/>
   </widget>
+  <widget class="QToolBar" name="toolbarCompilerSet">
+   <property name="windowTitle">
+    <string>Compiler Set</string>
+   </property>
+   <property name="iconSize">
+    <size>
+     <width>24</width>
+     <height>24</height>
+    </size>
+   </property>
+   <attribute name="toolBarArea">
+    <enum>TopToolBarArea</enum>
+   </attribute>
+   <attribute name="toolBarBreak">
+    <bool>false</bool>
+   </attribute>
+   <addaction name="actionCompiler_Options"/>
+  </widget>
   <widget class="QToolBar" name="toolbarCompile">
    <property name="windowTitle">
     <string>Compile</string>
@@ -470,24 +488,6 @@
    <addaction name="actionStop_Execution"/>
    <addaction name="separator"/>
    <addaction name="actionAdd_Watch"/>
-  </widget>
-  <widget class="QToolBar" name="toolbarCompilerSet">
-   <property name="windowTitle">
-    <string>Compiler Set</string>
-   </property>
-   <property name="iconSize">
-    <size>
-     <width>24</width>
-     <height>24</height>
-    </size>
-   </property>
-   <attribute name="toolBarArea">
-    <enum>TopToolBarArea</enum>
-   </attribute>
-   <attribute name="toolBarBreak">
-    <bool>false</bool>
-   </attribute>
-   <addaction name="actionCompiler_Options"/>
   </widget>
   <widget class="QDockWidget" name="dockExplorer">
    <property name="features">

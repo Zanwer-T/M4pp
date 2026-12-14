@@ -2222,8 +2222,9 @@ void MainWindow::syncDebugToolbarVisibility(bool debugging)
 
 void MainWindow::initModernDocksAndToolbars()
 {
-    // Arrange toolbars in clean JetBrains CLion flow:
-    // [Layout + File] [Nav] [Compiler Config Selector] [Build/Run] [Debug]
+    // Lock toolbars cleanly without calling removeToolBar() after restoreState()
+    // (removing and re-adding toolbars after QMainWindow::restoreState() can leave
+    // stale QToolBarAreaLayout items in Qt6).
     const QList<QToolBar*> bars = {
         ui->toolbarMain,
         ui->toolbarCode,
@@ -2233,8 +2234,6 @@ void MainWindow::initModernDocksAndToolbars()
     };
     for (QToolBar *bar : bars) {
         if (bar) {
-            removeToolBar(bar);
-            addToolBar(Qt::TopToolBarArea, bar);
             bar->setMovable(false);
             bar->setFloatable(false);
             bar->setVisible(true);
