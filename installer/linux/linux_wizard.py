@@ -23,7 +23,7 @@ from pathlib import Path
 
 APP_TITLE = "M4++"
 APP_ID = "m4pp"
-APP_VERSION = "6.4.1"
+APP_VERSION = "6.4.2"
 
 
 def human_bytes(num: float) -> str:
@@ -846,7 +846,7 @@ def run_gtk_wizard(src_dir: Path, caller_dir: Path) -> int:
     h_desc = Gtk.Label(
         label=(
             "Modern C/C++ IDE & Deep Sapphire Studio with JetBrains-style slim UI, "
-            "25 themes, ultra-lightweight RAM engine, and interactive offline HTML guide."
+            "toggleable Vim Mode, 25 themes, ultra-lightweight RAM engine, and offline HTML guide."
         ),
         xalign=0,
     )

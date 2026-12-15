@@ -21,7 +21,7 @@ import webbrowser
 from pathlib import Path
 
 APP_TITLE = "M4++"
-APP_VERSION = "6.4.1"
+APP_VERSION = "6.4.2"
 
 
 def human_bytes(num: float) -> str:
@@ -504,7 +504,7 @@ def run_macos_tk_wizard(src_dir: Path, caller_dir: Path) -> int:
                 card,
                 text=(
                     "Modern C/C++ IDE & Deep Sapphire Studio with JetBrains-style slim UI, "
-                    "25 themes, ultra-lightweight RAM engine, and offline HTML guide."
+                    "toggleable Vim Mode, 25 themes, ultra-lightweight RAM engine, and offline HTML guide."
                 ),
                 bg="#081120",
                 fg="#889bb8",

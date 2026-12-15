@@ -6,7 +6,7 @@
 
 **Modern Native C & C++ Studio, Parallel GCC Compiler & Live GDB Debugger**
 
-[![Version](https://img.shields.io/badge/version-6.4.1-2563eb?style=for-the-badge)](https://github.com/Zanwer-T/M4pp/releases/latest)
+[![Version](https://img.shields.io/badge/version-6.4.2-2563eb?style=for-the-badge)](https://github.com/Zanwer-T/M4pp/releases/latest)
 [![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-1d4ed8?style=for-the-badge)](#cross-platform-installers)
 [![Themes](https://img.shields.io/badge/themes-25%20Built--In-0284c7?style=for-the-badge)](#25-built-in-themes-settings--quick-change)
 [![License](https://img.shields.io/badge/license-GPL--2.0%2B-1e3a8a?style=for-the-badge)](LICENSE)
@@ -21,7 +21,8 @@
 
 **M4++** is a fast, native desktop C & C++ Integrated Development Environment built upon the official **Embarcadero Dev-C++** codebase and re-engineered with a **deep-sapphire blue crystal visual identity**. Carrying every architectural upgrade introduced in the ZT47 studio lineage into a majority-blue C/C++ workbench, M4++ delivers:
 
-- **JetBrains-Style New UI & Signature Royal-Blue Identity** featuring a slim Run-Widget toolbar (compact tiered borderless buttons + auto-hiding idle debug steppers), icon-only left Tool Window Stripe with dynamic panel titles, flat accent-underlined tabs, ultra-slim borderless status bar, vector tab close `×` buttons, and hideable Explorer & Messages dock panels (`Ctrl+Alt+E` / `Ctrl+Alt+M`).
+- **Toggleable Native Vim Mode (`Ctrl+Alt+V` / 1-Click Status Pill / `View → Vim Mode`)**: Turn Vim modal editing ON or OFF instantaneously with zero interference when off. Supports **Normal** (block caret), **Insert**, **Visual (`v`) / Visual-Line (`V`)**, **Replace (`R`)**, counts (`5j`, `2dd`, `3yy`), text objects (`ciw`, `di"`, `yi(`), linewise/charwise clipboard `p`/`P`, `/search`, `u`/`Ctrl+R`, and Ex commands (`:w`, `:wa`, `:q`, `:wq`, `:<line>`, `:vim off`).
+- **JetBrains-Style New UI & Signature Royal-Blue Identity** featuring a slim Run-Widget toolbar (compact tiered borderless buttons + auto-hiding idle debug steppers), upright centered icon-only left Tool Window Stripe with dynamic panel titles, flat accent-underlined tabs, ultra-slim borderless status bar, vector tab close `×` buttons, and hideable Explorer & Messages dock panels (`Ctrl+Alt+E` / `Ctrl+Alt+M`).
 - **Ultra-Lightweight Native Memory Footprint (~10–30 MB Resident RAM)** via immediate C++ parser buffer release, string-interned AST nodes, lazy file-tree root loading, bounded pixmap/icon/log caches, and idle OS heap compaction — with zero functionality removed.
 - **25 Built-In Themes with Instant Cached Switching (~150 ms)** in Settings (`Tools → Options → Environment → Appearance`) & Quick Change Menu (`View → Theme`): **System**, **Light**, **Dark**, **High Contrast**, **M4++**, all **Top 10 Famous Themes** (*One Dark Pro*, *Dracula*, *Tokyo Night*, *Catppuccin*, *GitHub Theme*, *Gruvbox*, *Nord*, *Monokai Pro*, *Solarized*, *Night Owl*), and 10 Studio Presets.
 - **Native Theme-Synced Window Titlebars** via Windows 10/11 Win32 DWM (`DWMWA_USE_IMMERSIVE_DARK_MODE`, `DWMWA_CAPTION_COLOR`, `DWMWA_TEXT_COLOR`, `DWMWA_BORDER_COLOR`) plus Windows 11 Taskbar `SHGetPropertyStoreForWindow` icon & `AppUserModelID` binding.
@@ -31,9 +32,9 @@
 
 ---
 
-## Cross-Platform Installers (v6.4.1)
+## Cross-Platform Installers (v6.4.2)
 
-Every platform ships with the updated **v6.4.1** JetBrains-style workbench (upright icon stripe & ultra-lightweight RAM engine), matching **deep-sapphire blue 4-step Graphical Setup Wizard**, and dedicated **Uninstaller**:
+Every platform ships with the latest **v6.4.2** JetBrains-style workbench (toggleable native Vim Mode, upright icon stripe & ultra-lightweight RAM engine), matching **deep-sapphire blue 4-step Graphical Setup Wizard**, and dedicated **Uninstaller**:
 
 | Operating System | Installer Package | Architecture & Package Formats | Direct Download |
 | :--- | :--- | :--- | :--- |
@@ -91,10 +92,10 @@ chmod +x M4++-macOS-Installer.command
 
 ## Workbench Highlights
 
-| Dark Mode — JetBrains-Style Workbench | Light Mode — JetBrains-Style Workbench |
+| Dark Mode — JetBrains-Style UI & Vim Normal | Light Mode — JetBrains-Style Workbench |
 | :---: | :---: |
 | ![M4++ Dark Mode Workbench](docs/showcase_dark.png) | ![M4++ Light Mode Workbench](docs/showcase_light.png) |
-| **Signature M4++ Deep Sapphire Theme** | **Cross-Platform Deep-Sapphire Setup Wizard** |
+| **Signature M4++ Deep Sapphire & Vim Visual** | **Cross-Platform Deep-Sapphire Setup Wizard (v6.4.2)** |
 | ![M4++ Deep Sapphire Workbench](docs/showcase_m4.png) | ![Cross-Platform Setup Wizard](docs/showcase_installer.png) |
 
 ---
@@ -120,6 +121,7 @@ chmod +x M4++-macOS-Installer.command
 | **Run** | `F10` | **Start Debugger (GDB)** | `F5` |
 | **Compile & Run** | `F11` | **Step Over / Step Into** | `F7` / `F8` |
 | **Rebuild All** | `F12` | **Zoom Editor Font Size** | `Ctrl + Scroll` / `Ctrl + +` / `Ctrl + -` |
+| **Toggle Vim Mode (ON / OFF)** | `Ctrl + Alt + V` | **Toggle Explorer / Messages** | `Ctrl + Alt + E` / `M` |
 | **Reset Zoom** | `Ctrl + 0` | **Interactive User Guide & Tour** | `F1` |
 
 ---

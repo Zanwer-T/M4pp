@@ -27,8 +27,8 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("M4++ / Dev-C++ Contributors")]
 [assembly: AssemblyProduct("M4++")]
 [assembly: AssemblyCopyright("Copyright (C) 2004-2026 Dev-C++ & M4++ Contributors (GPL-2.0+)")]
-[assembly: AssemblyVersion("6.4.1.0")]
-[assembly: AssemblyFileVersion("6.4.1.0")]
+[assembly: AssemblyVersion("6.4.2.0")]
+[assembly: AssemblyFileVersion("6.4.2.0")]
 
 namespace M4Uninstaller
 {

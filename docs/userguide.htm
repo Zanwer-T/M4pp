@@ -730,7 +730,8 @@
 </svg></div>
       <div>
         <div class="badge-row">
-          <span class="pill">M4++ v6.4.1</span>
+          <span class="pill">M4++ v6.4.2</span>
+          <span class="pill">Toggleable Vim Mode</span>
           <span class="pill">25 Built-In Themes</span>
           <span class="pill">Top 10 Famous Themes</span>
           <span class="pill">DWM Titlebar Sync</span>
@@ -818,7 +819,8 @@
             <tr><td>Run Executable</td><td><kbd>F10</kbd></td><td>Start GDB Debugger</td><td><kbd>F5</kbd></td></tr>
             <tr><td>Compile &amp; Run</td><td><kbd>F11</kbd></td><td>Step Next Line / Step Into</td><td><kbd>F7</kbd> / <kbd>F8</kbd></td></tr>
             <tr><td>Rebuild All (Parallel Make)</td><td><kbd>F12</kbd></td><td>Zoom Editor Font Size</td><td><kbd>Ctrl + Scroll</kbd> / <kbd>Ctrl + +</kbd> / <kbd>Ctrl + -</kbd></td></tr>
-            <tr><td>Reset Editor Font Size</td><td><kbd>Ctrl + 0</kbd></td><td>Open Interactive User Guide</td><td><kbd>F1</kbd></td></tr>
+            <tr><td>Reset Editor Font Size</td><td><kbd>Ctrl + 0</kbd></td><td>Toggle Vim Mode (ON / OFF)</td><td><kbd>Ctrl + Alt + V</kbd></td></tr>
+            <tr><td>Toggle Explorer / Messages</td><td><kbd>Ctrl + Alt + E</kbd> / <kbd>M</kbd></td><td>Open Interactive User Guide</td><td><kbd>F1</kbd></td></tr>
           </tbody>
         </table>
       </div>
@@ -906,6 +908,7 @@
     const tips = [
       { cat: "themes", title: "Instant View → Theme Switching", text: "No restart required: every open tab, syntax scheme, SVG toolbar icon tint, and native Win32 DWM titlebar updates immediately." },
       { cat: "themes", title: "Export Custom .syntax Palettes", text: "Save your customized syntax palette in Tools → Editor Options → Colors; M4++ scans both your config folder and Themes/." },
+      { cat: "editor", title: "Toggleable Native Vim Mode", text: "Click the bottom-right VIM pill, press Ctrl+Alt+V, or use View → Vim Mode to toggle Vim modal editing ON/OFF anytime (Normal, Insert, Visual, Replace, :w/:q, /search, text objects like ciw and di\")." },
       { cat: "editor", title: "Ctrl+Scroll Zoom Syncs All Tabs", text: "Hold Ctrl and scroll to resize both code and line-number gutter fonts across all open documents and persist to preferences.ini." },
       { cat: "editor", title: "Header / Source Quick Swap", text: "Press Shift+Ctrl+H (View → Swap Header/Source) to jump immediately between .h/.hpp and .c/.cpp pairs." },
       { cat: "editor", title: "One-Click AStyle Formatting", text: "Configure indentation, pointer alignment, and brace style under AStyle → Formatting Options for consistent C++ code." },

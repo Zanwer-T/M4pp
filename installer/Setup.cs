@@ -29,8 +29,8 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("M4++ / Dev-C++ Contributors")]
 [assembly: AssemblyProduct("M4++")]
 [assembly: AssemblyCopyright("Copyright (C) 2004-2026 Dev-C++ & M4++ Contributors (GPL-2.0+)")]
-[assembly: AssemblyVersion("6.4.1.0")]
-[assembly: AssemblyFileVersion("6.4.1.0")]
+[assembly: AssemblyVersion("6.4.2.0")]
+[assembly: AssemblyFileVersion("6.4.2.0")]
 
 namespace M4Setup
 {
@@ -269,7 +269,7 @@ namespace M4Setup
     internal static class InstallerEngine
     {
         public const string AppName = "M4++";
-        public const string AppVersion = "6.4.1";
+        public const string AppVersion = "6.4.2";
         public const string AppUserModelId = "M4PP.Studio.IDE.v1";
         public const string Publisher = "M4++ / Dev-C++ Contributors";
         public const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\M4++";
@@ -1518,7 +1518,7 @@ namespace M4Setup
             };
             verBadge.Child = new TextBlock
             {
-                Text = "v6.4.1 • x64",
+                Text = "v6.4.2 • x64",
                 Foreground = new SolidColorBrush(Color.FromRgb(164, 195, 243)),
                 FontFamily = new FontFamily("Consolas"),
                 FontSize = 10.5,
@@ -1854,7 +1854,7 @@ namespace M4Setup
             });
             header.Children.Add(new TextBlock
             {
-                Text = "Install M4++ v6.4.1 — JetBrains-style C/C++ IDE, 25 themes, ultra-lightweight RAM engine & live GDB debugger.",
+                Text = "Install M4++ v6.4.2 — JetBrains-style C/C++ IDE, toggleable Vim Mode, 25 themes, ultra-lightweight RAM engine & live GDB.",
                 Foreground = new SolidColorBrush(Color.FromArgb(195, 207, 224, 250)),
                 FontFamily = new FontFamily("Segoe UI"),
                 FontSize = 12,
@@ -2353,16 +2353,16 @@ namespace M4Setup
                 "Inspect live Watch expressions, Backtrace frames, and x86/x64 disassembly in real time."
             },
             new string[] {
-                "06 User Guide",
-                "Help → User Guide (F1) & Keybindings",
-                "Offline Deep-Sapphire Interactive Handbook",
-                "Explore the built-in HTML User Guide, C/C++ & GDB reference cards, 7-Stop Options Tour, and customizable shortcuts.",
-                "F1 Interactive Guide",
-                "100% Offline",
-                "Press [F1] anytime for filterable C/C++ pro tips, theme matrix & shortcuts",
-                "Customize any editor, build, or debug shortcut with instant conflict-free persistence.",
-                "Portable-ready configuration keeps your themes, zoom, and compiler sets organized cleanly.",
-                "Includes a dedicated deep-sapphire graphical Uninstaller for clean removal anytime."
+                "06 Vim & Guide",
+                "Ctrl+Alt+V  •  View → Vim Mode  •  Status Pill",
+                "Toggleable Native Vim Mode & Offline Guide (F1)",
+                "Switch Vim Mode ON or OFF anytime in one click with Normal, Insert, Visual, Replace & :command modes — plus offline HTML guide.",
+                "VIM · NORMAL / INSERT",
+                "Ctrl+Alt+V Toggle",
+                "h/j/k/l  •  w/b/e  •  dd/yy/p  •  ciw  •  v/V  •  :w / :q  •  /search",
+                "Click the bottom-right VIM pill, press Ctrl+Alt+V, or use View → Vim Mode to toggle instantly.",
+                "Supports motions, counts, text objects (ciw, di\", yi(), visual selection, and Ex commands.",
+                "Press F1 anytime for the offline deep-sapphire HTML User Guide & dedicated Uninstaller."
             }
         };
 
@@ -3409,7 +3409,7 @@ namespace M4Setup
             if (showHelp)
             {
                 MessageBox.Show(
-                    "M4++ Glass Setup (v6.4.1)\n\n" +
+                    "M4++ Glass Setup (v6.4.2)\n\n" +
                     "CLI Switches:\n" +
                     "  /S, /SILENT, /QUIET   Unattended silent installation\n" +
                     "  /DIR=\"<path>\"         Custom destination folder\n" +
