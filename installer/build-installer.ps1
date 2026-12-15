@@ -53,6 +53,10 @@ Copy-Item -LiteralPath $IconSvg -Destination (Join-Path $BundleDir 'pixmaps\m4pp
 Copy-Item -LiteralPath $IconIco -Destination (Join-Path $BundleDir 'pixmaps\m4pp.ico') -Force
 Copy-Item -LiteralPath $IconPng -Destination (Join-Path $BundleDir 'pixmaps\m4pp.png') -Force
 Copy-Item -Path (Join-Path $RepoRoot 'Themes\*.syntax') -Destination (Join-Path $BundleDir 'Themes') -Force -ErrorAction SilentlyContinue
+$AStyleSrc = Join-Path $RepoRoot 'AStyle\AStyle.exe'
+if (Test-Path -LiteralPath $AStyleSrc) {
+    Copy-Item -LiteralPath $AStyleSrc -Destination (Join-Path $BundleDir 'astyle.exe') -Force
+}
 
 $GuideScript = Join-Path $PSScriptRoot 'build-userguide.ps1'
 if (Test-Path -LiteralPath $GuideScript) {
