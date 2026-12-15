@@ -622,6 +622,12 @@ bool ProjectCompiler::prepareForCompile()
     mCompiler = compilerSet()->make();
 
     if (!programExists(mCompiler)) {
+        QString bundledMake = findBundledOrSystemTool("make/bin", MAKE_PROGRAM);
+        if (programExists(bundledMake))
+            mCompiler = bundledMake;
+    }
+
+    if (!programExists(mCompiler)) {
         throw CompileError(
                     tr("Make program '%1' doesn't exists!").arg(mCompiler)
                     +"<br />"

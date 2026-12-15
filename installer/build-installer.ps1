@@ -57,6 +57,12 @@ $AStyleSrc = Join-Path $RepoRoot 'AStyle\AStyle.exe'
 if (Test-Path -LiteralPath $AStyleSrc) {
     Copy-Item -LiteralPath $AStyleSrc -Destination (Join-Path $BundleDir 'astyle.exe') -Force
 }
+$MakeBinSrc = Join-Path $RepoRoot 'Make\bin'
+if (Test-Path -LiteralPath $MakeBinSrc) {
+    $MakeBinDst = Join-Path $BundleDir 'make\bin'
+    New-Item -ItemType Directory -Force -Path $MakeBinDst | Out-Null
+    Copy-Item -Path (Join-Path $MakeBinSrc '*') -Destination $MakeBinDst -Force
+}
 
 $GuideScript = Join-Path $PSScriptRoot 'build-userguide.ps1'
 if (Test-Path -LiteralPath $GuideScript) {

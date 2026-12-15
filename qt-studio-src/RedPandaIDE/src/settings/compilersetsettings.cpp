@@ -257,6 +257,8 @@ CompilerSet::CompilerSet(const QJsonObject &set) :
 {
     if constexpr (MAKE_INTERFACE != MAKE_INTERFACE_mingw32) {
         mMake = findBundledOrSystemTool("make/bin", MAKE_PROGRAM);
+    } else if (!fileExists(mMake)) {
+        mMake = findBundledOrSystemTool("make/bin", MAKE_PROGRAM);
     }
 
     foreach (const QJsonValue &dir, set["binDirs"].toArray())
@@ -1151,6 +1153,8 @@ void CompilerSet::setExecutables()
     }
     if constexpr (MAKE_INTERFACE == MAKE_INTERFACE_mingw32) {
         update(mMake, MAKE_PROGRAM);
+        if (!isUsable(mMake))
+            mMake = findBundledOrSystemTool("make/bin", MAKE_PROGRAM);
     } else if (!isUsable(mMake)) {
         mMake = findBundledOrSystemTool("make/bin", MAKE_PROGRAM);
     }
@@ -2312,7 +2316,13 @@ PCompilerSet CompilerSets::loadSet(int index)
     pSet->setDebugger(loadPath("debugger"));
     pSet->setDebugServer(loadPath("debug_server"));
     if constexpr (MAKE_INTERFACE == MAKE_INTERFACE_mingw32) {
-        pSet->setMake(loadPath("make"));
+        QString mk = loadPath("make");
+        if (!fileExists(mk)) {
+            QString bundled = findBundledOrSystemTool("make/bin", MAKE_PROGRAM);
+            if (programExists(bundled))
+                mk = bundled;
+        }
+        pSet->setMake(mk);
     } else {
         pSet->setMake(findBundledOrSystemTool("make/bin", MAKE_PROGRAM));
     }
