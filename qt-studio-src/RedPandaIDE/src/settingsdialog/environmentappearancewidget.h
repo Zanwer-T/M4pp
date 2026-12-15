@@ -26,6 +26,8 @@ namespace Ui {
 class EnvironmentAppearanceWidget;
 }
 
+class ThemePreviewWidget;
+
 class EnvironmentAppearanceWidget : public SettingsWidget
 {
     Q_OBJECT
@@ -42,6 +44,7 @@ protected:
     void doLoad() override;
     void doSave() override;
     void updateIcons(const QSize &size) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
     // SettingsWidget interface
 public:
@@ -56,7 +59,10 @@ private slots:
 
 private:
     void refreshThemeList(const QString& currentThemeName);
+    void updateThemePreview(const QString& themeKey);
+    QIcon makeThemeSwatchIcon(const PAppTheme& appTheme) const;
     QHash<QString, PAppTheme> mThemesByName;
+    ThemePreviewWidget *mThemePreview = nullptr;
 
 };
 
