@@ -1716,10 +1716,7 @@ static void setReleaseOptions(PCompilerSet pSet) {
     pSet->setCompileOption(CC_CMD_OPT_USE_PIPE, COMPILER_OPTION_ON);
     pSet->setCompileOption(CC_CMD_OPT_NO_MS_EXTENSIONS, COMPILER_OPTION_ON);
 
-    pSet->setCompileOption(CC_CMD_OPT_ERROR_RETURN_TYPE, COMPILER_OPTION_ON);
-    pSet->setCompileOption(CC_CMD_OPT_ERROR_IMPLICIT_INT, COMPILER_OPTION_ON);
-//  pSet->setCompileOption(CC_CMD_OPT_ERROR_UNINITIALIZED, COMPILER_OPTION_ON);
-    pSet->setCompileOption(CC_CMD_OPT_ERROR_VLA, COMPILER_OPTION_ON);
+    // Do not promote warnings to fatal errors by default
     pSet->setStaticLink(true);
     pSet->setCustomCompileParams("-DNDEBUG");
     pSet->setUseCustomCompileParams(true);
@@ -1733,10 +1730,7 @@ static void setDebugOptions(PCompilerSet pSet, const QString &sanitizerType = QS
     //pSet->setCompileOption(CC_CMD_OPT_WARNING_EXTRA, COMPILER_OPTION_ON);
     pSet->setCompileOption(CC_CMD_OPT_USE_PIPE, COMPILER_OPTION_ON);
 
-    pSet->setCompileOption(CC_CMD_OPT_ERROR_RETURN_TYPE, COMPILER_OPTION_ON);
-    pSet->setCompileOption(CC_CMD_OPT_ERROR_IMPLICIT_INT, COMPILER_OPTION_ON);
-//  pSet->setCompileOption(CC_CMD_OPT_ERROR_UNINITIALIZED, COMPILER_OPTION_ON);
-    pSet->setCompileOption(CC_CMD_OPT_ERROR_VLA, COMPILER_OPTION_ON);
+    // Do not promote warnings to fatal errors by default
 
     if (!sanitizerType.isEmpty()) {
         pSet->setCompileOption(CC_CMD_OPT_ADDRESS_SANITIZER, sanitizerType);

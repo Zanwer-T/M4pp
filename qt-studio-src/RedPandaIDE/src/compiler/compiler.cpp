@@ -428,6 +428,58 @@ QStringList Compiler::getCppGccImportStdSources(bool checkSyntax)
     return result;
 }
 
+static void applyWarningControlArguments(QStringList &args)
+{
+    const bool showWarnings = pSettings->compile().showWarnings();
+    const bool treatWarningsAsErrors = pSettings->compile().treatWarningsAsErrors();
+
+    if (!showWarnings) {
+        QStringList filtered;
+        filtered.reserve(args.size() + 1);
+        for (const QString &arg : args) {
+            if (arg == "-w" || arg == "-pedantic" || arg == "-pedantic-errors")
+                continue;
+            if (arg.startsWith("-W")
+                    && !arg.startsWith("-Wl,")
+                    && !arg.startsWith("-Wa,")
+                    && !arg.startsWith("-Wp,")) {
+                continue;
+            }
+            filtered.append(arg);
+        }
+        filtered.append("-w");
+        args = std::move(filtered);
+        return;
+    }
+
+    if (!treatWarningsAsErrors) {
+        QStringList filtered;
+        filtered.reserve(args.size());
+        for (const QString &arg : args) {
+            if (arg == "-Werror")
+                continue;
+            if (arg == "-pedantic-errors") {
+                if (!filtered.contains("-pedantic"))
+                    filtered.append("-pedantic");
+                continue;
+            }
+            if (arg.startsWith("-Werror=")) {
+                QString downgraded = "-W" + arg.mid(8);
+                if (!filtered.contains(downgraded))
+                    filtered.append(downgraded);
+                continue;
+            }
+            filtered.append(arg);
+        }
+        args = std::move(filtered);
+    } else {
+        args.removeAll("-w");
+        args.removeAll("-Wno-error");
+        if (!args.contains("-Werror"))
+            args.append("-Werror");
+    }
+}
+
 QStringList Compiler::getCCompileArguments(bool checkSyntax)
 {
     QStringList result;
@@ -477,6 +529,7 @@ QStringList Compiler::getCCompileArguments(bool checkSyntax)
         }
     }
 
+    applyWarningControlArguments(result);
     return result;
 }
 
@@ -526,6 +579,7 @@ QStringList Compiler::getCppCompileArguments(bool checkSyntax)
         }
     }
 
+    applyWarningControlArguments(result);
     return result;
 }
 

@@ -19,6 +19,7 @@
 #include <QHeaderView>
 #include "../settings.h"
 #include "../mainwindow.h"
+#include "../iconsmanager.h"
 #include "../editor/editor.h"
 #include "../editormanager.h"
 
@@ -225,6 +226,14 @@ QVariant IssuesModel::data(const QModelIndex &index, int role) const
         default:
             return QVariant();
         }
+    case Qt::DecorationRole:
+        if (index.column() == 0 && pMainWindow && pMainWindow->iconsManager()) {
+            if (issue->type == CompileIssueType::Error)
+                return pMainWindow->iconsManager()->getIcon(IconsManager::GUTTER_SYNTAX_ERROR);
+            if (issue->type == CompileIssueType::Warning)
+                return pMainWindow->iconsManager()->getIcon(IconsManager::GUTTER_SYNTAX_WARNING);
+        }
+        return QVariant();
     case Qt::ForegroundRole:
         switch(issue->type) {
         case CompileIssueType::Error:

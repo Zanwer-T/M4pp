@@ -17,7 +17,10 @@
 #include "iconsmanager.h"
 
 #include <QPainter>
+#include <QPainterPath>
+#include <QLinearGradient>
 #include <QSvgRenderer>
+#include <algorithm>
 #include <QDebug>
 #include <QIcon>
 #include <QToolButton>
@@ -78,6 +81,95 @@ bool IconsManager::isFileSystemIconsCurrent(const QString &iconSet, int size) co
     return mLastFileSystemIconKey == makeIconGroupCacheKey(QStringLiteral("filesystem"), iconSet, size);
 }
 
+namespace {
+
+enum class GutterBadgeKind {
+    Breakpoint,
+    ActiveBreakpoint,
+    SyntaxError,
+    SyntaxWarning
+};
+
+IconsManager::PPixmap createGutterCirclePixmap(int size, GutterBadgeKind kind)
+{
+    const int logicalSize = std::max(10, size);
+    const qreal dpr = qApp ? qApp->devicePixelRatio() : 1.0;
+    const int pixelSize = std::max(1, qRound(logicalSize * dpr));
+
+    auto icon = std::make_shared<QPixmap>(pixelSize, pixelSize);
+    icon->fill(Qt::transparent);
+
+    QPainter painter(icon.get());
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.scale(dpr, dpr);
+
+    const qreal s = static_cast<qreal>(logicalSize);
+    const QPointF center(s * 0.5, s * 0.5);
+    const qreal radius = (kind == GutterBadgeKind::Breakpoint) ? (s * 0.37) : (s * 0.42);
+    const qreal borderWidth = std::max(0.85, s * 0.06);
+
+    QLinearGradient fillGrad(0.0, center.y() - radius, 0.0, center.y() + radius);
+    QColor borderColor;
+    if (kind == GutterBadgeKind::SyntaxWarning) {
+        // Vivid yellow/amber circle so warnings stand out clearly on both dark and light themes
+        fillGrad.setColorAt(0.0, QColor(253, 224, 71));  // #fde047
+        fillGrad.setColorAt(0.55, QColor(250, 204, 21)); // #facc15
+        fillGrad.setColorAt(1.0, QColor(234, 179, 8));   // #eab308
+        borderColor = QColor(161, 98, 7);                // #a16207
+    } else {
+        // Vivid red circle for breakpoints and syntax errors across every theme
+        fillGrad.setColorAt(0.0, QColor(248, 113, 113)); // #f87171
+        fillGrad.setColorAt(0.45, QColor(239, 68, 68));  // #ef4444
+        fillGrad.setColorAt(1.0, QColor(220, 38, 38));   // #dc2626
+        borderColor = QColor(153, 27, 27);               // #991b1b
+    }
+
+    painter.setPen(QPen(borderColor, borderWidth));
+    painter.setBrush(fillGrad);
+    painter.drawEllipse(center, radius, radius);
+
+    if (kind == GutterBadgeKind::SyntaxError) {
+        // Crisp white 'X' inside the red error circle
+        const qreal d = radius * 0.44;
+        QPen crossPen(Qt::white, std::max(1.4, s * 0.125), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+        painter.setPen(crossPen);
+        painter.drawLine(QPointF(center.x() - d, center.y() - d),
+                         QPointF(center.x() + d, center.y() + d));
+        painter.drawLine(QPointF(center.x() + d, center.y() - d),
+                         QPointF(center.x() - d, center.y() + d));
+    } else if (kind == GutterBadgeKind::SyntaxWarning) {
+        // High-contrast dark charcoal '!' inside the yellow warning circle
+        const QColor glyphColor(28, 25, 23); // #1c1917
+        const qreal strokeW = std::max(1.45, s * 0.13);
+        painter.setPen(QPen(glyphColor, strokeW, Qt::SolidLine, Qt::RoundCap));
+        painter.drawLine(QPointF(center.x(), center.y() - radius * 0.46),
+                         QPointF(center.x(), center.y() + radius * 0.08));
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(glyphColor);
+        const qreal dotR = std::max(0.95, s * 0.075);
+        painter.drawEllipse(QPointF(center.x(), center.y() + radius * 0.42), dotR, dotR);
+    } else if (kind == GutterBadgeKind::ActiveBreakpoint) {
+        // Crisp white play arrow inside the red circle for the active debug line
+        QPainterPath arrow;
+        const qreal leftX = center.x() - radius * 0.30;
+        const qreal rightX = center.x() + radius * 0.46;
+        const qreal halfH = radius * 0.44;
+        arrow.moveTo(leftX, center.y() - halfH);
+        arrow.lineTo(rightX, center.y());
+        arrow.lineTo(leftX, center.y() + halfH);
+        arrow.closeSubpath();
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(Qt::white);
+        painter.drawPath(arrow);
+    }
+
+    painter.end();
+    icon->setDevicePixelRatio(dpr);
+    return icon;
+}
+
+} // namespace
+
 void IconsManager::updateEditorGutterIcons(const QString& iconSet,int size)
 {
     const QString cacheKey = makeIconGroupCacheKey(QStringLiteral("editor"), iconSet, size);
@@ -93,10 +185,10 @@ void IconsManager::updateEditorGutterIcons(const QString& iconSet,int size)
     }
     QString iconFolder = mIconSetTemplate.arg( iconSetsFolder(),iconSet,"editor");
     QMap<IconName, PPixmap> groupMap;
-    groupMap.insert(GUTTER_BREAKPOINT, createSVGIcon(iconFolder+"breakpoint.svg",size,size));
-    groupMap.insert(GUTTER_SYNTAX_ERROR, createSVGIcon(iconFolder+"syntaxerror.svg",size,size));
-    groupMap.insert(GUTTER_SYNTAX_WARNING,createSVGIcon(iconFolder+"syntaxwarning.svg",size,size));
-    groupMap.insert(GUTTER_ACTIVEBREAKPOINT,createSVGIcon(iconFolder+"currentline.svg",size,size));
+    groupMap.insert(GUTTER_BREAKPOINT, createGutterCirclePixmap(size, GutterBadgeKind::Breakpoint));
+    groupMap.insert(GUTTER_SYNTAX_ERROR, createGutterCirclePixmap(size, GutterBadgeKind::SyntaxError));
+    groupMap.insert(GUTTER_SYNTAX_WARNING, createGutterCirclePixmap(size, GutterBadgeKind::SyntaxWarning));
+    groupMap.insert(GUTTER_ACTIVEBREAKPOINT, createGutterCirclePixmap(size, GutterBadgeKind::ActiveBreakpoint));
     groupMap.insert(GUTTER_BOOKMARK, createSVGIcon(iconFolder+"bookmark.svg",size,size));
     cacheIconGroup(cacheKey, groupMap);
     for (auto mit = groupMap.constBegin(); mit != groupMap.constEnd(); ++mit)

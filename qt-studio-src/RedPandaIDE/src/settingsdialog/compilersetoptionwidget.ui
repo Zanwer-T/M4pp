@@ -181,6 +181,35 @@
         </widget>
        </item>
        <item>
+        <widget class="QGroupBox" name="grpWarningsControl">
+         <property name="title">
+          <string>Compiler Warnings &amp;&amp; Errors (All Compiler Sets)</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayoutWarnings">
+          <property name="topMargin">
+           <number>6</number>
+          </property>
+          <property name="bottomMargin">
+           <number>6</number>
+          </property>
+          <item>
+           <widget class="QCheckBox" name="chkShowWarnings">
+            <property name="text">
+             <string>Show compiler warnings (uncheck to turn all warnings off)</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkTreatWarningsAsErrors">
+            <property name="text">
+             <string>Treat warnings as errors (-Werror)</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
         <widget class="QCheckBox" name="chkUseCustomCompilerParams">
          <property name="text">
           <string>Add the following arguments when calling the compiler</string>

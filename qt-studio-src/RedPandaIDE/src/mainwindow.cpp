@@ -1053,18 +1053,23 @@ void MainWindow::updateEditorColorSchemes()
     if (item) {
         headerFolderColor = item->foreground();
     }
+    const bool isDarkIssuesBg = baseColor.lightness() < 128;
     item = mColorManager->getItem(schemeName, COLOR_SCHEME_ERROR);
-    if (item && haveGoodContrast(item->foreground(), baseColor)) {
+    if (item && item->foreground().isValid()
+            && item->foreground().saturation() >= 40
+            && haveGoodContrast(item->foreground(), baseColor)) {
         mErrorColor = item->foreground();
     } else {
-        mErrorColor = palette().color(QPalette::Text);
+        mErrorColor = isDarkIssuesBg ? QColor(248, 113, 113) : QColor(220, 38, 38);
     }
     ui->tableIssues->setErrorColor(mErrorColor);
     item = mColorManager->getItem(schemeName, COLOR_SCHEME_WARNING);
-    if (item && haveGoodContrast(item->foreground(), baseColor)) {
+    if (item && item->foreground().isValid()
+            && item->foreground().saturation() >= 40
+            && haveGoodContrast(item->foreground(), baseColor)) {
         ui->tableIssues->setWarningColor(item->foreground());
     } else {
-        ui->tableIssues->setWarningColor(palette().color(QPalette::Text));
+        ui->tableIssues->setWarningColor(isDarkIssuesBg ? QColor(250, 204, 21) : QColor(180, 83, 9));
     }
     item = mColorManager->getItem(schemeName, COLOR_SCHEME_TEXT);
     if (item) {
@@ -7846,6 +7851,8 @@ void MainWindow::onCompileIssue(PCompileIssue issue)
     if (issue->filename.isEmpty())
         return;
     if (issue->filename.contains("*"))
+        return;
+    if (!pSettings->compile().showWarnings() && issue->type == CompileIssueType::Warning)
         return;
     ui->tableIssues->addIssue(issue);
 

@@ -14,7 +14,7 @@
    <string>Form</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
-   <item row="1" column="0">
+   <item row="2" column="0">
     <spacer name="verticalSpacer">
      <property name="orientation">
       <enum>Qt::Vertical</enum>
@@ -47,6 +47,29 @@
        <widget class="QCheckBox" name="chkSyntaxCheckWhenLineChanged">
         <property name="text">
          <string>Check when count of lines changed</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item row="1" column="0">
+    <widget class="QGroupBox" name="grpWarningsControl">
+     <property name="title">
+      <string>Compiler Warnings &amp;&amp; Errors</string>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayoutWarnings">
+      <item>
+       <widget class="QCheckBox" name="chkShowWarnings">
+        <property name="text">
+         <string>Show compiler warnings (uncheck to turn all warnings off)</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="chkTreatWarningsAsErrors">
+        <property name="text">
+         <string>Treat warnings as errors (-Werror)</string>
         </property>
        </widget>
       </item>

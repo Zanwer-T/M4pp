@@ -52,11 +52,33 @@ void CompileSettings::setNASMLinkCStandardLib(bool newLinkCStandardLib)
     mNASMLinkCStandardLib = newLinkCStandardLib;
 }
 
+bool CompileSettings::showWarnings() const
+{
+    return mShowWarnings;
+}
+
+void CompileSettings::setShowWarnings(bool newShowWarnings)
+{
+    mShowWarnings = newShowWarnings;
+}
+
+bool CompileSettings::treatWarningsAsErrors() const
+{
+    return mTreatWarningsAsErrors;
+}
+
+void CompileSettings::setTreatWarningsAsErrors(bool newTreatWarningsAsErrors)
+{
+    mTreatWarningsAsErrors = newTreatWarningsAsErrors;
+}
+
 void CompileSettings::doSave()
 {
     saveValue("NASM", mNASMPath);
     saveValue("NASM_Link_C_STANDARD_LIB", mNASMLinkCStandardLib);
     saveValue("GAS_Link_C_STANDARD_LIB", mGASLinkCStandardLib);
+    saveValue("show_warnings", mShowWarnings);
+    saveValue("treat_warnings_as_errors", mTreatWarningsAsErrors);
 }
 
 
@@ -65,4 +87,6 @@ void CompileSettings::doLoad()
     mNASMPath = stringValue("NASM", "");
     mNASMLinkCStandardLib = boolValue("NASM_Link_C_STANDARD_LIB", true);
     mGASLinkCStandardLib = boolValue("GAS_Link_C_STANDARD_LIB", true);
+    mShowWarnings = boolValue("show_warnings", true);
+    mTreatWarningsAsErrors = boolValue("treat_warnings_as_errors", false);
 }

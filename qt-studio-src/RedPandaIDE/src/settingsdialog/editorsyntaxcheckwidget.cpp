@@ -17,12 +17,17 @@
 #include "editorsyntaxcheckwidget.h"
 #include "ui_editorsyntaxcheckwidget.h"
 #include "../settings.h"
+#include "../mainwindow.h"
+#include "../editormanager.h"
+#include "../editor/editor.h"
 
 EditorSyntaxCheckWidget::EditorSyntaxCheckWidget(const QString &name, const QString &group,IconsManager *iconsManager,  QWidget *parent) :
     SettingsWidget(name,group,iconsManager,parent),
     ui(new Ui::EditorSyntaxCheckWidget)
 {
     ui->setupUi(this);
+    connect(ui->chkShowWarnings, &QCheckBox::toggled,
+            ui->chkTreatWarningsAsErrors, &QCheckBox::setEnabled);
 }
 
 EditorSyntaxCheckWidget::~EditorSyntaxCheckWidget()
@@ -36,6 +41,12 @@ void EditorSyntaxCheckWidget::doLoad()
     ui->grpEnableAutoSyntaxCheck->setChecked(pSettings->editor().syntaxCheck());
     ui->chkSyntaxCheckWhenSave->setChecked(pSettings->editor().syntaxCheckWhenSave());
     ui->chkSyntaxCheckWhenLineChanged->setChecked(pSettings->editor().syntaxCheckWhenLineChanged());
+
+    //Compiler Warnings & Errors
+    const bool showWarnings = pSettings->compile().showWarnings();
+    ui->chkShowWarnings->setChecked(showWarnings);
+    ui->chkTreatWarningsAsErrors->setChecked(pSettings->compile().treatWarningsAsErrors());
+    ui->chkTreatWarningsAsErrors->setEnabled(showWarnings);
 }
 
 void EditorSyntaxCheckWidget::doSave()
@@ -46,4 +57,17 @@ void EditorSyntaxCheckWidget::doSave()
     pSettings->editor().setSyntaxCheckWhenLineChanged(ui->chkSyntaxCheckWhenLineChanged->isChecked());
 
     pSettings->editor().save();
+
+    //Compiler Warnings & Errors
+    pSettings->compile().setShowWarnings(ui->chkShowWarnings->isChecked());
+    pSettings->compile().setTreatWarningsAsErrors(ui->chkTreatWarningsAsErrors->isChecked());
+    pSettings->compile().save();
+
+    if (pMainWindow) {
+        if (Editor *e = pMainWindow->editorManager()->getEditor()) {
+            e->clearSyntaxIssues();
+            e->invalidate();
+            pMainWindow->checkSyntaxInBack(e);
+        }
+    }
 }

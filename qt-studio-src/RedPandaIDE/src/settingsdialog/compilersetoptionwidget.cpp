@@ -18,6 +18,8 @@
 #include "ui_compilersetoptionwidget.h"
 #include "../settings.h"
 #include "../mainwindow.h"
+#include "../editormanager.h"
+#include "../editor/editor.h"
 #include "compilersetdirectorieswidget.h"
 #include <QMessageBox>
 #include <QProgressDialog>
@@ -48,6 +50,8 @@ CompilerSetOptionWidget::CompilerSetOptionWidget(const QString& name, const QStr
              ui->txtCustomCompileParams, &QPlainTextEdit::setEnabled);
     connect(ui->chkUseCustomLinkParams, &QCheckBox::stateChanged,
              ui->txtCustomLinkParams, &QPlainTextEdit::setEnabled);
+    connect(ui->chkShowWarnings, &QCheckBox::toggled,
+             ui->chkTreatWarningsAsErrors, &QCheckBox::setEnabled);
 
 #ifdef Q_OS_WIN
     ui->txtExecutableSuffix->setReadOnly(true);
@@ -180,6 +184,11 @@ static void loadCompilerSetSettings(PCompilerSet pSet, Ui::CompilerSetOptionWidg
 
 void CompilerSetOptionWidget::doLoad()
 {
+    const bool showWarnings = pSettings->compile().showWarnings();
+    ui->chkShowWarnings->setChecked(showWarnings);
+    ui->chkTreatWarningsAsErrors->setChecked(pSettings->compile().treatWarningsAsErrors());
+    ui->chkTreatWarningsAsErrors->setEnabled(showWarnings);
+
     ui->cbCompilerSet->clear();
     if (pSettings->compilerSets().size()<=0) {
         ui->btnRenameCompilerSet->setEnabled(false);
@@ -213,7 +222,19 @@ void CompilerSetOptionWidget::doSave()
     //update default index timestamp
     pSettings->compilerSets().setDefaultIndex(pSettings->compilerSets().defaultIndex());
     pSettings->compilerSets().saveSets();
+
+    pSettings->compile().setShowWarnings(ui->chkShowWarnings->isChecked());
+    pSettings->compile().setTreatWarningsAsErrors(ui->chkTreatWarningsAsErrors->isChecked());
+    pSettings->compile().save();
+
     pMainWindow->updateCompilerSet();
+    if (pMainWindow) {
+        if (Editor *e = pMainWindow->editorManager()->getEditor()) {
+            e->clearSyntaxIssues();
+            e->invalidate();
+            pMainWindow->checkSyntaxInBack(e);
+        }
+    }
 
     PCompilerSet set = pSettings->compilerSets().defaultSet();
     if (set) {

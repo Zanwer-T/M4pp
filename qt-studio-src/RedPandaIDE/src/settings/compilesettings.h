@@ -31,10 +31,18 @@ public:
     bool GASLinkCStandardLib() const;
     void setGASLinkCStandardLib(bool newGASLinkCStandardLib);
 
+    bool showWarnings() const;
+    void setShowWarnings(bool newShowWarnings);
+
+    bool treatWarningsAsErrors() const;
+    void setTreatWarningsAsErrors(bool newTreatWarningsAsErrors);
+
 private:
     QString mNASMPath;
     bool mNASMLinkCStandardLib;
     bool mGASLinkCStandardLib;
+    bool mShowWarnings;
+    bool mTreatWarningsAsErrors;
     // _Base interface
 protected:
     void doSave() override;

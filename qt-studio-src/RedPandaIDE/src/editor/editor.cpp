@@ -5703,12 +5703,16 @@ void Editor::applyColorScheme(const QString& schemeName)
         codeFolding().indentGuidesColor = item->foreground();
     }
     item = mColorManager->getItem(schemeName,COLOR_SCHEME_ERROR);
-    if (item) {
+    if (item && item->foreground().isValid() && item->foreground().saturation() >= 40) {
         this->mSyntaxErrorColor = item->foreground();
+    } else {
+        this->mSyntaxErrorColor = QColor(239, 68, 68);
     }
     item = mColorManager->getItem(schemeName,COLOR_SCHEME_WARNING);
-    if (item) {
+    if (item && item->foreground().isValid() && item->foreground().saturation() >= 40) {
         this->mSyntaxWarningColor = item->foreground();
+    } else {
+        this->mSyntaxWarningColor = QColor(245, 158, 11);
     }
     item = mColorManager->getItem(schemeName,COLOR_SCHEME_SELECTION);
     if (item) {

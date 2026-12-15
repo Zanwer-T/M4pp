@@ -488,6 +488,8 @@ void CompilerManager::onRunnerPausing()
 
 void CompilerManager::onCompileIssue(PCompileIssue issue)
 {
+    if (!pSettings->compile().showWarnings() && issue->type == CompileIssueType::Warning)
+        return;
     if (issue->type == CompileIssueType::Error)
         mCompileErrorCount++;
     mCompileIssueCount++;
@@ -502,6 +504,8 @@ void CompilerManager::onSyntaxCheckFinished(const QString& filename)
 
 void CompilerManager::onSyntaxCheckIssue(PCompileIssue issue)
 {
+    if (!pSettings->compile().showWarnings() && issue->type == CompileIssueType::Warning)
+        return;
     if (issue->type == CompileIssueType::Error)
         mSyntaxCheckErrorCount++;
     if (issue->type == CompileIssueType::Error ||
