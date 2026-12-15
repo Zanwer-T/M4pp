@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Dracula",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Dracula",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#21222c",
         "PaletteWindowText": "#f8f8f2",

@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "M4++",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "M4 Sapphire",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#071630",
         "PaletteWindowText": "#eaf4ff",

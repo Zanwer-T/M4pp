@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "High Contrast",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "High Contrast",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#000000",
         "PaletteWindowText": "#ffffff",

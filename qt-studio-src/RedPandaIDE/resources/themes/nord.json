@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Nord",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Nord",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#242933",
         "PaletteWindowText": "#eceff4",

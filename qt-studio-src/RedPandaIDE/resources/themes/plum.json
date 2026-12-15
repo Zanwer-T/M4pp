@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Plum",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Plum",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#160e1f",
         "PaletteWindowText": "#ede4f7",

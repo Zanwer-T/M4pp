@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Tokyo Night",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Tokyo Night",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#16161e",
         "PaletteWindowText": "#c0caf5",

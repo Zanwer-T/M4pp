@@ -49,10 +49,12 @@ IconsManager::IconsManager(DirSettings *dirSettings, const QString& language, QO
 QString IconsManager::makeIconGroupCacheKey(const QString &group, const QString &iconSet, int size) const
 {
     const int dprPct = qApp ? qRound(qApp->devicePixelRatio() * 100.0) : 100;
-    return QStringLiteral("%1|%2|%3|%4|%5")
+    const int darkFlag = (qApp && qApp->palette().color(QPalette::Window).lightness() < 128) ? 1 : 0;
+    return QStringLiteral("%1|%2|%3|%4|%5|%6")
         .arg(group, iconSetsFolder(), iconSet)
         .arg(size)
-        .arg(dprPct);
+        .arg(dprPct)
+        .arg(darkFlag);
 }
 
 void IconsManager::cacheIconGroup(const QString &cacheKey, const QMap<IconName, PPixmap> &groupMap)
@@ -530,7 +532,8 @@ QList<PIconSet> IconsManager::listIconSets()
 
 void IconsManager::updateMakeDisabledIconDarker(const QString& iconset )
 {
-    mMakeDisabledIconDarker = (iconset == "contrast");
+    const bool isDarkTheme = qApp && qApp->palette().color(QPalette::Window).lightness() < 128;
+    mMakeDisabledIconDarker = (iconset == "contrast") || isDarkTheme;
 }
 
 void IconsManager::updateParserIcons(QMap<IconName, PPixmap> &iconPixmaps, const QString &iconSet, int size)

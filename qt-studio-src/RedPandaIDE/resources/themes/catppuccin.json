@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Catppuccin",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Catppuccin",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#181825",
         "PaletteWindowText": "#cdd6f4",

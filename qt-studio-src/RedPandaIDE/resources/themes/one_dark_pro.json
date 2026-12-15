@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "One Dark Pro",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "One Dark Pro",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#21252b",
         "PaletteWindowText": "#abb2bf",

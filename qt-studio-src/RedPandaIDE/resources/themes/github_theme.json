@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "GitHub Theme",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "GitHub Theme",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#0d1117",
         "PaletteWindowText": "#e6edf3",

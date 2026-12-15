@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Forest",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Forest",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#0c1712",
         "PaletteWindowText": "#d8f3e6",

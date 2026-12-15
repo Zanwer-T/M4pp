@@ -101,6 +101,7 @@ private:
     QString mCurrentFolder;
     QString mIconSet;
     bool mUseCustomIconSet;
+    bool mColoredIconsMigrated;
     bool mUseCustomTheme;
     bool mComboboxWheel;
 

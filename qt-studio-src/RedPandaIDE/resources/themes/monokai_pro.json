@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Monokai Pro",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Monokai Pro",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#221f22",
         "PaletteWindowText": "#fcfcfa",

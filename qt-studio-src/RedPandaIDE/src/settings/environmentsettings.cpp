@@ -45,8 +45,17 @@ void EnvironmentSettings::doLoad()
     mInterfaceFontSize = intValue("interface_font_size",11);
     mIconZoomFactor = doubleValue("icon_zoom_factor",1.0);
     mLanguage = stringValue("language", QLocale::system().name());
-    mIconSet = stringValue("icon_set","contrast");
+    mIconSet = stringValue("icon_set","newlook");
     mUseCustomIconSet = boolValue("use_custom_icon_set", false);
+    mColoredIconsMigrated = boolValue("colored_icons_migrated", false);
+    if (!mColoredIconsMigrated) {
+        if (!mUseCustomIconSet && mIconSet == "contrast") {
+            mIconSet = "newlook";
+            saveValue("icon_set", mIconSet);
+        }
+        mColoredIconsMigrated = true;
+        saveValue("colored_icons_migrated", true);
+    }
     mComboboxWheel = boolValue("enable_combobox_wheel", false);
 
     mCurrentFolder = stringValue("current_folder",QDir::currentPath());
@@ -381,6 +390,7 @@ void EnvironmentSettings::doSave()
     saveValue("language", mLanguage);
     saveValue("icon_set",mIconSet);
     saveValue("use_custom_icon_set", mUseCustomIconSet);
+    saveValue("colored_icons_migrated", mColoredIconsMigrated);
     saveValue("use_custom_theme", mUseCustomTheme);
     saveValue("enable_combobox_wheel", mComboboxWheel);
 

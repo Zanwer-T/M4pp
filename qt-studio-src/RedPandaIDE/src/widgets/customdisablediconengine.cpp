@@ -85,10 +85,16 @@ void CustomDisabledIconEngine::setPixmap(const QPixmap &pixmap)
         for (int x=0;x<image.width();x++) {
             for (int y=0;y<image.height();y++) {
                 QColor c = oldImage.pixelColor(x,y);
-                int gray = 0.299 * c.red() + 0.587 * c.green() + 0.114 * c.blue();
-                QColor c2(gray,gray,gray,c.alpha());
-                c2 = c2.darker();
-                image.setPixelColor(x,y,c2);
+                if (c.alpha() == 0) {
+                    image.setPixelColor(x, y, QColor(0, 0, 0, 0));
+                    continue;
+                }
+                int gray = qRound(0.299 * c.red() + 0.587 * c.green() + 0.114 * c.blue());
+                // Map into a crisp, visible muted-grey range so colored icons stay
+                // clearly legible when disabled on dark surfaces (e.g. #1e1f22).
+                int lifted = 105 + (gray * 55) / 255;
+                int mutedAlpha = (c.alpha() * 175) / 255;
+                image.setPixelColor(x, y, QColor(lifted, lifted, lifted, mutedAlpha));
             }
         }
         mDisabledPixmap = QPixmap::fromImage(image);

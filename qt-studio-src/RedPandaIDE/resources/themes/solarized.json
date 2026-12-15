@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Solarized",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Solarized",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#00212b",
         "PaletteWindowText": "#93a1a1",

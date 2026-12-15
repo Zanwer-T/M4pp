@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Night Owl",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Night Owl",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#01111d",
         "PaletteWindowText": "#d6deeb",

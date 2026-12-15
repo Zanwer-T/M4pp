@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Coffee",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Coffee",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#17120f",
         "PaletteWindowText": "#f0e4d7",

@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Gruvbox",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Gruvbox",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#1d2021",
         "PaletteWindowText": "#ebdbb2",

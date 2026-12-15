@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Midnight Blue",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Midnight Blue",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#0b1120",
         "PaletteWindowText": "#e2e8f0",

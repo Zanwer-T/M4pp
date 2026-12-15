@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Phosphor Green",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Phosphor Green",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#041008",
         "PaletteWindowText": "#bbf7d0",

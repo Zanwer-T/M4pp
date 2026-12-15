@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Rosewood",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Rosewood",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#1a0f14",
         "PaletteWindowText": "#fce7ef",

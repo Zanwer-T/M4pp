@@ -1,9 +1,9 @@
-{
+﻿{
     "name": "Amber Terminal",
     "useQtFusionStyle": true,
     "isDark": true,
     "default scheme": "Amber Terminal",
-    "default iconset": "contrast",
+    "default iconset": "newlook",
     "palette": {
         "PaletteWindow": "#120d06",
         "PaletteWindowText": "#fde68a",
