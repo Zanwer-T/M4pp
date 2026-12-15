@@ -47,6 +47,7 @@ class QMimeData;
 class CodeCompletionSettings;
 class ColorManager;
 class IconsManager;
+class VimModeHandler;
 namespace QSynedit {
 class Exporter;
 }
@@ -316,6 +317,11 @@ public:
     void setCanShowEvalTipFunc(const CanShowEvalTipFunc &newCanShowEvalTipFunc);
 
     void setEditorSettings(const EditorSettings *newEditorSettings);
+    const EditorSettings *editorSettings() const { return mEditorSettings; }
+
+    VimModeHandler *vimMode() const { return mVimMode.get(); }
+    bool isVimModeEnabled() const;
+    void setVimModeEnabled(bool enabled);
 
     // word wrap is a per-editor state (the global setting is only the
     // default for newly created editors)
@@ -338,6 +344,8 @@ signals:
     void fileSaving(Editor *e, const QString& filename);
     void fileSaveError(Editor *e, const QString& filename, const QString& reason);
     void fileSaved(Editor *e, const QString& filename);
+    void vimStateChanged();
+    void vimExCommandRequested(const QString &cmd);
     void fileRenamed(Editor *e, const QString& oldFilename, const QString& newFilename);
     void fileSaveAsed(Editor *e, const QString& oldFilename, const QString& newFilename);
     void breakpointAdded(const Editor *e, int line);
@@ -550,6 +558,8 @@ private:
     friend class TestEditorDisplay;
     friend class TestEditorSymbolCompletion;
     friend class TestEditorGeneral;
+    friend class VimModeHandler;
+    std::unique_ptr<VimModeHandler> mVimMode;
     QMap<QString,StatementKind> mIdCache;
     qint64 mLastFocusOutTime;
 

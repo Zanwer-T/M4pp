@@ -130,6 +130,9 @@ public:
     void updateForEncodingInfo(const Editor* editor);
     void updateStatusbarForLineCol(const Editor* editor);
     void updateForStatusbarModeInfo(const Editor* editor);
+    void updateVimStatus(const Editor* editor = nullptr);
+    void setVimModeEnabled(bool enabled);
+    void handleVimExCommand(Editor* editor, const QString& cmd);
     void updateStatusbarMessage(const QString& s);
     void setProjectCurrentFile(const QString& filename);
     void updateEditorSettings();
@@ -1081,6 +1084,9 @@ private:
 
     QMenu *mQuickThemeMenu;
     QActionGroup *mQuickThemeGroup;
+    QAction *mToggleVimModeAction;
+    QToolButton *mBtnVimModeStatus;
+    QLabel *mVimCmdStatus;
     QAction *mToggleExplorerDockAction;
     QAction *mToggleMessagesDockAction;
     QToolButton *mBtnToggleExplorer;
@@ -1099,6 +1105,7 @@ private:
     QString mAppliedFilesRoot;
     QString mAppliedStyleSheet;
     void initQuickThemeMenu();
+    void initVimModeUi();
     void updateQuickThemeChecks();
     void applyQuickTheme(const QString &themeKey);
     void applyThemeSettings(const std::shared_ptr<AppTheme> &appTheme, bool fullReload);

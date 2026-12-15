@@ -38,6 +38,7 @@ target_qt_plain_cpp(RedPandaIDE
     src/parser/statementmodel
     # editor
     src/editor/cppexpressionextractor
+    src/editor/vimmode
     # search
     src/search/filesearchengine
     src/search/searchresultreplacer

@@ -167,6 +167,14 @@ Editor* EditorManager::newEditor(const QString& filename, const QByteArray& enco
     connect(e, &QWidget::customContextMenuRequested, pMainWindow, &MainWindow::onEditorContextMenu);
     connect(e, &Editor::openFileRequested, pMainWindow, &MainWindow::openFileWithContext);
     connect(e, &Editor::symbolChoosed, pMainWindow->symbolUsageManager(), &SymbolUsageManager::updateUsage);
+    connect(e, &Editor::vimStateChanged, pMainWindow, [e]() {
+        if (pMainWindow && pMainWindow->editorManager() && pMainWindow->editorManager()->getEditor() == e)
+            pMainWindow->updateVimStatus(e);
+    });
+    connect(e, &Editor::vimExCommandRequested, pMainWindow, [e](const QString &cmd) {
+        if (pMainWindow)
+            pMainWindow->handleVimExCommand(e, cmd);
+    });
 
     if (!pMainWindow->openingFiles()
             && !pMainWindow->openingProject()) {

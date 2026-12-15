@@ -59,6 +59,9 @@ public:
     bool keepCaretX() const;
     void setKeepCaretX(bool keepCaretX);
 
+    bool enableVimMode() const;
+    void setEnableVimMode(bool enableVimMode);
+
     bool autoHideScrollbar() const;
     void setAutoHideScrollbar(bool autoHideScrollbar);
 
@@ -363,6 +366,7 @@ private:
     bool mShowInnerSpaces;
     bool mShowLineBreaks;
     bool mWordWrap;
+    bool mEnableVimMode;
 
     //gutter
     bool mGutterVisible;

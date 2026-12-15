@@ -160,6 +160,13 @@
        </widget>
       </item>
       <item>
+       <widget class="QCheckBox" name="chkEnableVimMode">
+        <property name="text">
+         <string>Enable Vim Mode (modal editing — toggle anytime via View → Vim Mode, Ctrl+Alt+V, or the status bar pill)</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QWidget" name="widget" native="true">
         <layout class="QGridLayout" name="gridLayout_2">
          <property name="leftMargin">

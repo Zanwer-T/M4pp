@@ -59,6 +59,7 @@
 #include "ui_mainwindow.h"
 #include "editormanager.h"
 #include "editor/editor.h"
+#include "editor/vimmode.h"
 #include "editor/cppexpressionextractor.h"
 #include "systemconsts.h"
 #include "settings.h"
@@ -555,6 +556,9 @@ MainWindow::MainWindow(QWidget *parent)
     ui->actionDocument->setText(tr("Interactive User Guide"));
     mQuickThemeMenu = nullptr;
     mQuickThemeGroup = nullptr;
+    mToggleVimModeAction = nullptr;
+    mBtnVimModeStatus = nullptr;
+    mVimCmdStatus = nullptr;
     mToggleExplorerDockAction = nullptr;
     mToggleMessagesDockAction = nullptr;
     mBtnToggleExplorer = nullptr;
@@ -566,6 +570,7 @@ MainWindow::MainWindow(QWidget *parent)
     mMemoryTrimTimer = nullptr;
     mFilesViewInitialized = false;
     initQuickThemeMenu();
+    initVimModeUi();
 
     connect(ui->EditorTabsLeft, &EditorsTabWidget::middleButtonClicked,
             this, &MainWindow::on_EditorTabsLeft_tabCloseRequested);
@@ -656,6 +661,7 @@ void MainWindow::updateEditorSettings()
                 calIconSize(pSettings->editor().fontName(),pSettings->editor().fontSize())
                 );
     mEditorManager->applySettings();
+    updateVimStatus(mEditorManager ? mEditorManager->getEditor() : nullptr);
 }
 
 void MainWindow::updateEditorActions()
@@ -1423,6 +1429,185 @@ void MainWindow::initQuickThemeMenu()
     updateQuickThemeChecks();
 }
 
+void MainWindow::initVimModeUi()
+{
+    mToggleVimModeAction = new QAction(tr("Vim Mode"), this);
+    mToggleVimModeAction->setCheckable(true);
+    mToggleVimModeAction->setChecked(pSettings->editor().enableVimMode());
+    mToggleVimModeAction->setShortcut(QKeySequence("Ctrl+Alt+V"));
+    mToggleVimModeAction->setShortcutContext(Qt::WindowShortcut);
+    mToggleVimModeAction->setToolTip(tr("Toggle Vim modal editing on or off (Ctrl+Alt+V)"));
+    connect(mToggleVimModeAction, &QAction::triggered, this, [this](bool checked) {
+        setVimModeEnabled(checked);
+    });
+    this->addAction(mToggleVimModeAction);
+
+    if (ui->menuView) {
+        ui->menuView->addAction(mToggleVimModeAction);
+    }
+
+    mVimCmdStatus = new QLabel(this);
+    mVimCmdStatus->setObjectName("m4VimCmdStatus");
+    mVimCmdStatus->setVisible(false);
+    ui->statusbar->addWidget(mVimCmdStatus);
+
+    mBtnVimModeStatus = new QToolButton(this);
+    mBtnVimModeStatus->setObjectName("m4VimStatusBtn");
+    mBtnVimModeStatus->setAutoRaise(true);
+    mBtnVimModeStatus->setFocusPolicy(Qt::NoFocus);
+    mBtnVimModeStatus->setCursor(Qt::PointingHandCursor);
+    connect(mBtnVimModeStatus, &QToolButton::clicked, this, [this]() {
+        setVimModeEnabled(!pSettings->editor().enableVimMode());
+    });
+    ui->statusbar->addPermanentWidget(mBtnVimModeStatus);
+
+    updateVimStatus(nullptr);
+}
+
+void MainWindow::setVimModeEnabled(bool enabled)
+{
+    pSettings->editor().setEnableVimMode(enabled);
+    pSettings->editor().save();
+
+    if (mEditorManager) {
+        auto applyToTabs = [enabled](QTabWidget *tabs) {
+            if (!tabs)
+                return;
+            for (int i = 0; i < tabs->count(); ++i) {
+                if (Editor *ed = qobject_cast<Editor*>(tabs->widget(i)))
+                    ed->setVimModeEnabled(enabled);
+            }
+        };
+        applyToTabs(mEditorManager->leftPageWidget());
+        applyToTabs(mEditorManager->rightPageWidget());
+    }
+
+    Editor *cur = mEditorManager ? mEditorManager->getEditor() : nullptr;
+    updateVimStatus(cur);
+    updateForStatusbarModeInfo(cur);
+    if (cur)
+        cur->setFocus();
+
+    ui->statusbar->showMessage(
+        enabled
+            ? tr("Vim Mode ON — Normal mode (press i for Insert, Esc for Normal, Ctrl+Alt+V to turn off)")
+            : tr("Vim Mode OFF — Standard editing restored"),
+        3500);
+}
+
+void MainWindow::updateVimStatus(const Editor *editor)
+{
+    if (mQuitting)
+        return;
+
+    const bool enabled = pSettings->editor().enableVimMode();
+    if (mToggleVimModeAction) {
+        mToggleVimModeAction->blockSignals(true);
+        mToggleVimModeAction->setChecked(enabled);
+        mToggleVimModeAction->blockSignals(false);
+    }
+
+    if (!mBtnVimModeStatus)
+        return;
+
+    const Editor *activeEd = editor ? editor : (mEditorManager ? mEditorManager->getEditor() : nullptr);
+    const VimModeHandler *vim = activeEd ? activeEd->vimMode() : nullptr;
+
+    QString badgeText;
+    QString stateProp = QStringLiteral("off");
+    QString cmdText;
+
+    if (!enabled) {
+        badgeText = tr("VIM: OFF");
+        mBtnVimModeStatus->setToolTip(tr("Vim Mode is OFF — Click or press Ctrl+Alt+V to enable"));
+    } else if (vim && vim->isEnabled()) {
+        badgeText = vim->statusBadgeText();
+        cmdText = vim->commandLineText();
+        switch (vim->mode()) {
+        case VimSubMode::Normal:      stateProp = QStringLiteral("normal"); break;
+        case VimSubMode::Insert:      stateProp = QStringLiteral("insert"); break;
+        case VimSubMode::Visual:
+        case VimSubMode::VisualLine:  stateProp = QStringLiteral("visual"); break;
+        case VimSubMode::Replace:     stateProp = QStringLiteral("replace"); break;
+        case VimSubMode::CommandLine: stateProp = QStringLiteral("command"); break;
+        }
+        mBtnVimModeStatus->setToolTip(
+            tr("Vim Mode is ON (%1) — Click or press Ctrl+Alt+V to disable\n"
+               "Keys: h/j/k/l, w/b/e, gg/G, dd/yy/p, ciw, v/V, /, :w, :q, u/Ctrl+R")
+                .arg(vim->modeShortName()));
+    } else {
+        badgeText = tr("VIM · NORMAL");
+        stateProp = QStringLiteral("normal");
+        mBtnVimModeStatus->setToolTip(tr("Vim Mode is ON — Click or press Ctrl+Alt+V to disable"));
+    }
+
+    mBtnVimModeStatus->setText(badgeText);
+    if (mBtnVimModeStatus->property("vimState").toString() != stateProp) {
+        mBtnVimModeStatus->setProperty("vimState", stateProp);
+        mBtnVimModeStatus->style()->unpolish(mBtnVimModeStatus);
+        mBtnVimModeStatus->style()->polish(mBtnVimModeStatus);
+    }
+
+    if (mVimCmdStatus) {
+        if (!cmdText.isEmpty())
+            ui->statusbar->clearMessage();
+        mVimCmdStatus->setText(cmdText);
+        mVimCmdStatus->setVisible(!cmdText.isEmpty());
+    }
+}
+
+void MainWindow::handleVimExCommand(Editor *editor, const QString &cmd)
+{
+    if (!editor)
+        editor = mEditorManager ? mEditorManager->getEditor() : nullptr;
+
+    if (cmd == QLatin1String("vim off") || cmd == QLatin1String("novim")) {
+        setVimModeEnabled(false);
+        return;
+    }
+    if (cmd == QLatin1String("w") || cmd == QLatin1String("write")) {
+        if (editor) {
+            if (editor->isNew())
+                editor->saveAs();
+            else
+                editor->save();
+            ui->statusbar->showMessage(tr(":w — Saved %1").arg(editor->caption()), 2500);
+        }
+        return;
+    }
+    if (cmd == QLatin1String("wa") || cmd == QLatin1String("wall")) {
+        if (mEditorManager)
+            mEditorManager->saveAll();
+        ui->statusbar->showMessage(tr(":wa — Saved all open files"), 2500);
+        return;
+    }
+    if (cmd == QLatin1String("q") || cmd == QLatin1String("quit")) {
+        if (editor && mEditorManager)
+            mEditorManager->closeEditor(editor);
+        return;
+    }
+    if (cmd == QLatin1String("q!")) {
+        if (editor && mEditorManager)
+            mEditorManager->closeEditor(editor, true, true);
+        return;
+    }
+    if (cmd == QLatin1String("wq") || cmd == QLatin1String("x")) {
+        if (editor && mEditorManager) {
+            bool saved = editor->isNew() ? editor->saveAs() : editor->save();
+            if (saved)
+                mEditorManager->closeEditor(editor);
+        }
+        return;
+    }
+    if (cmd == QLatin1String("wqa")) {
+        if (mEditorManager) {
+            mEditorManager->saveAll();
+            mEditorManager->closeAll();
+        }
+        return;
+    }
+}
+
 void MainWindow::updateQuickThemeChecks()
 {
     if (!mQuickThemeGroup)
@@ -1916,6 +2101,69 @@ void MainWindow::applyRoundedStudioStyleSheet(const std::shared_ptr<AppTheme> &a
         QLabel#m4StatusPill:hover {
             background-color: %6;
             color: %4;
+        }
+        QLabel#m4VimCmdStatus {
+            background-color: %6;
+            color: %4;
+            border: 1px solid %5;
+            border-radius: 4px;
+            padding: 0px 8px;
+            margin: 1px 4px 1px 0px;
+            font-family: "Cascadia Code", "Consolas", monospace;
+            font-size: %22px;
+            font-weight: 600;
+        }
+        QToolButton#m4VimStatusBtn {
+            background-color: transparent;
+            color: %23;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            padding: 1px 7px;
+            margin: 1px 2px;
+            font-size: %22px;
+            font-weight: 700;
+        }
+        QToolButton#m4VimStatusBtn:hover {
+            background-color: %6;
+            color: %4;
+            border-color: %1;
+        }
+        QToolButton#m4VimStatusBtn[vimState="normal"] {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #3b82f6;
+        }
+        QToolButton#m4VimStatusBtn[vimState="normal"]:hover {
+            background-color: #1d4ed8;
+        }
+        QToolButton#m4VimStatusBtn[vimState="insert"] {
+            background-color: #16a34a;
+            color: #ffffff;
+            border-color: #22c55e;
+        }
+        QToolButton#m4VimStatusBtn[vimState="insert"]:hover {
+            background-color: #15803d;
+        }
+        QToolButton#m4VimStatusBtn[vimState="visual"] {
+            background-color: #7c3aed;
+            color: #ffffff;
+            border-color: #8b5cf6;
+        }
+        QToolButton#m4VimStatusBtn[vimState="visual"]:hover {
+            background-color: #6d28d9;
+        }
+        QToolButton#m4VimStatusBtn[vimState="replace"] {
+            background-color: #d97706;
+            color: #ffffff;
+            border-color: #f59e0b;
+        }
+        QToolButton#m4VimStatusBtn[vimState="replace"]:hover {
+            background-color: #b45309;
+        }
+        QToolButton#m4VimStatusBtn[vimState="command"] {
+            background-color: #0284c7;
+            color: #ffffff;
+            border-color: #38bdf8;
         }
         QSplitter::handle {
             background-color: %1;
@@ -2862,6 +3110,7 @@ void MainWindow::refreshInfosForEditor(Editor *e)
     updateForEncodingInfo(e);
     updateStatusbarForLineCol(e);
     updateForStatusbarModeInfo(e);
+    updateVimStatus(e);
 }
 
 void MainWindow::removeInfosForEditor()
@@ -2869,6 +3118,7 @@ void MainWindow::removeInfosForEditor()
     updateForEncodingInfo(nullptr);
     updateStatusbarForLineCol(nullptr);
     updateForStatusbarModeInfo(nullptr);
+    updateVimStatus(nullptr);
 }
 
 void MainWindow::openFileWithContext(
@@ -3275,6 +3525,10 @@ void MainWindow::updateForStatusbarModeInfo(const Editor* e)
         return;
     if (e==nullptr) {
         mFileModeStatus->setText("");
+        mFileModeStatus->setVisible(false);
+    } else if (e->isVimModeEnabled() && !e->readOnly()) {
+        mFileModeStatus->setText("");
+        mFileModeStatus->setVisible(false);
     } else {
         QString msg;
         if (e->readOnly()) {
@@ -3285,6 +3539,7 @@ void MainWindow::updateForStatusbarModeInfo(const Editor* e)
             msg = tr("Overwrite");
         }
         mFileModeStatus->setText(msg);
+        mFileModeStatus->setVisible(true);
     }
 }
 

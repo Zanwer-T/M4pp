@@ -64,6 +64,7 @@ void EditorGeneralWidget::doLoad()
     ui->chkEnhanceHome->setChecked(pSettings->editor().enhanceHomeKey());
     ui->chkEnhanceEndKey->setChecked(pSettings->editor().enhanceEndKey());
     ui->chkKeepCaretX->setChecked(pSettings->editor().keepCaretX());
+    ui->chkEnableVimMode->setChecked(pSettings->editor().enableVimMode());
     setCaretTypeIndex(ui->cbCaretForInsert,pSettings->editor().caretForInsert());
     setCaretTypeIndex(ui->cbCaretForOverwrite,pSettings->editor().caretForOverwrite());
     ui->chkCaretUseTextColor->setChecked(pSettings->editor().caretUseTextColor());
@@ -99,6 +100,7 @@ void EditorGeneralWidget::doSave()
     pSettings->editor().setEnhanceHomeKey(ui->chkEnhanceHome->isChecked());
     pSettings->editor().setEnhanceEndKey(ui->chkEnhanceEndKey->isChecked());
     pSettings->editor().setKeepCaretX(ui->chkKeepCaretX->isChecked());
+    pSettings->editor().setEnableVimMode(ui->chkEnableVimMode->isChecked());
     pSettings->editor().setCaretForInsert(getCaretTypeIndex(ui->cbCaretForInsert));
     pSettings->editor().setCaretForOverwrite(getCaretTypeIndex(ui->cbCaretForOverwrite));
     pSettings->editor().setCaretUseTextColor(ui->chkCaretUseTextColor->isChecked());

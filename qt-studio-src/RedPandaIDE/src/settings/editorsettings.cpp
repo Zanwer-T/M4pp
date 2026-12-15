@@ -965,6 +965,7 @@ void EditorSettings::doSave()
     saveValue("show_inner_spaces", mShowInnerSpaces);
     saveValue("show_line_breaks", mShowLineBreaks);
     saveValue("word_wrap", mWordWrap);
+    saveValue("enable_vim_mode", mEnableVimMode);
 
     //gutter
     saveValue("gutter_visible", mGutterVisible);
@@ -1115,6 +1116,7 @@ void EditorSettings::doLoad()
     mShowInnerSpaces = boolValue("show_inner_spaces", false);
     mShowLineBreaks = boolValue("show_line_breaks", false);
     mWordWrap = boolValue("word_wrap", false);
+    mEnableVimMode = boolValue("enable_vim_mode", false);
 
     //gutter
     mGutterVisible = boolValue("gutter_visible",true);
@@ -1275,4 +1277,14 @@ bool EditorSettings::tabToSpaces() const
 void EditorSettings::setTabToSpaces(bool tabToSpaces)
 {
     mTabToSpaces = tabToSpaces;
+}
+
+bool EditorSettings::enableVimMode() const
+{
+    return mEnableVimMode;
+}
+
+void EditorSettings::setEnableVimMode(bool enableVimMode)
+{
+    mEnableVimMode = enableVimMode;
 }

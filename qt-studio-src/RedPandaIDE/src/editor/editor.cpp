@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "editor.h"
+#include "vimmode.h"
 #include "cppexpressionextractor.h"
 #include "../parser/cppdeclarationparser.h"
 
@@ -294,6 +295,13 @@ Editor::Editor(QWidget *parent):
             this, &Editor::onScrollBarValueChanged);
     connect(verticalScrollBar(), &QScrollBar::valueChanged,
             this, &Editor::onScrollBarValueChanged);
+    mVimMode = std::make_unique<VimModeHandler>(this);
+    mVimMode->setStateChangedCallback([this]() {
+        emit vimStateChanged();
+    });
+    mVimMode->setExCommandCallback([this](const QString &cmd) {
+        emit vimExCommandRequested(cmd);
+    });
     mInited=true;
 }
 
@@ -734,6 +742,12 @@ void Editor::keyPressEvent(QKeyEvent *event)
                     Qt::ControlModifier};
         mouseMoveEvent(&mouseEvent);
         return;
+    }
+    if (mVimMode && mVimMode->isEnabled()) {
+        if (mVimMode->handleKeyPress(event)) {
+            handled = true;
+            return;
+        }
     }
     if (readOnly())
         return;
@@ -1396,6 +1410,13 @@ void Editor::prepareHighlightToken(
 
 bool Editor::event(QEvent *event)
 {
+    if (event->type() == QEvent::ShortcutOverride && mVimMode && mVimMode->isEnabled()) {
+        auto *keyEvent = static_cast<QKeyEvent*>(event);
+        if (mVimMode->wantsShortcutOverride(keyEvent)) {
+            event->accept();
+            return true;
+        }
+    }
     if ((event->type() == QEvent::HoverEnter || event->type() == QEvent::HoverMove)
             && qApp->mouseButtons() == Qt::NoButton
             && mEditorSettings->enableTooltips()
@@ -1465,6 +1486,12 @@ void Editor::mousePressEvent(QMouseEvent *event)
 
 void Editor::inputMethodEvent(QInputMethodEvent *event)
 {
+    if (mVimMode && mVimMode->isEnabled()
+            && mVimMode->mode() != VimSubMode::Insert
+            && mVimMode->mode() != VimSubMode::Replace) {
+        event->ignore();
+        return;
+    }
     QSynedit::QSynEdit::inputMethodEvent(event);  
     QString s = event->commitString();
     if (s.isEmpty())
@@ -4717,6 +4744,19 @@ void Editor::setEditorSettings(const EditorSettings *newEditorSettings)
     mEditorSettings = newEditorSettings;
     // the global setting is only the default for newly created editors
     mWordWrap = newEditorSettings->wordWrap();
+    if (mVimMode && mEditorSettings)
+        mVimMode->setEnabled(mEditorSettings->enableVimMode());
+}
+
+bool Editor::isVimModeEnabled() const
+{
+    return mVimMode && mVimMode->isEnabled();
+}
+
+void Editor::setVimModeEnabled(bool enabled)
+{
+    if (mVimMode)
+        mVimMode->setEnabled(enabled);
 }
 
 bool Editor::wordWrap() const
@@ -5519,6 +5559,10 @@ void Editor::applySettings()
     setTabSize(mEditorSettings->tabWidth());
     setInsertCaret(mEditorSettings->caretForInsert());
     setOverwriteCaret(mEditorSettings->caretForOverwrite());
+    if (mVimMode) {
+        mVimMode->setEnabled(mEditorSettings->enableVimMode());
+        mVimMode->syncCaretShape();
+    }
     setCaretUseTextColor(mEditorSettings->caretUseTextColor());
     setCaretColor(mEditorSettings->caretColor());
 
